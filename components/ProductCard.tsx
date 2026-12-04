@@ -4,6 +4,7 @@ import React, { useState, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Heart } from "@/components/icons";
+import { useLang } from "@/lib/i18n";
 import { formatPrice } from "@/lib/money";
 import { getOptimizedSrc } from "@/lib/image-variants";
 
@@ -30,6 +31,7 @@ export function ProductCard({
   isNew,
   priority = false,
 }: ProductCardProps) {
+  const { t } = useLang();
   const [isHovered, setIsHovered] = useState(false);
   const [isWished, setIsWished] = useState(false);
   const cardRef = useRef<HTMLAnchorElement>(null);
@@ -72,12 +74,12 @@ export function ProductCard({
         <div className="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
           {compareAtMillimes && compareAtMillimes > priceMillimes && (
             <span className="bg-silk-black text-white text-[10px] uppercase font-semibold px-2 py-0.5 tracking-wider shadow-sm">
-              20% OFF
+              {t("20% OFF")}
             </span>
           )}
           {isNew && (
             <span className="bg-white/95 backdrop-blur-sm text-silk-black border border-silk-border text-[9px] uppercase font-semibold px-2 py-0.5 tracking-wider shadow-sm">
-              NEW
+              {t("NEW")}
             </span>
           )}
         </div>
@@ -90,7 +92,7 @@ export function ProductCard({
             setIsWished(!isWished);
           }}
           className="tactile-button absolute top-3 right-3 p-1.5 rounded-full bg-white/90 hover:bg-white text-silk-charcoal transition z-10 shadow-sm"
-          aria-label="Wishlist"
+          aria-label={t("Wishlist")}
         >
           <Heart
             size={16}

@@ -2,8 +2,10 @@
 
 import React, { useState } from "react";
 import { Mail, Phone, MapPin, CheckCircle2 } from "@/components/icons";
+import { useLang } from "@/lib/i18n";
 
 export default function ContactPage() {
+  const { t } = useLang();
   const [submitted, setSubmitted] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -16,14 +18,15 @@ export default function ContactPage() {
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         <div className="text-center max-w-xl mx-auto space-y-3">
           <span className="text-[11px] uppercase tracking-[0.25em] text-silk-grey font-semibold">
-            Customer Care
+            {t("Customer Care")}
           </span>
           <h1 className="text-3xl sm:text-4xl font-bold uppercase tracking-tight text-silk-black">
-            Get In Touch
+            {t("Get In Touch")}
           </h1>
           <p className="text-xs sm:text-sm text-silk-grey">
-            Questions regarding size choices, shipping status, or wholesale inquiries? Our concierge
-            team is here to assist you.
+            {t(
+              "Questions regarding size choices, shipping status, or wholesale inquiries? Our concierge team is here to assist you."
+            )}
           </p>
         </div>
 
@@ -31,7 +34,7 @@ export default function ContactPage() {
           {/* Contact Details */}
           <div className="space-y-8 bg-silk-cream/40 border border-silk-border p-8">
             <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-silk-black">
-              Direct Inquiries
+              {t("Direct Inquiries")}
             </h3>
 
             <div className="space-y-6 text-xs text-silk-charcoal">
@@ -41,14 +44,14 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <span className="font-bold uppercase tracking-wider block text-silk-black">
-                    Phone / WhatsApp Concierge
+                    {t("Phone / WhatsApp Concierge")}
                   </span>
                   <p className="text-silk-grey mt-0.5">
                     <a href="tel:+21658826329" className="hover:underline text-silk-black font-mono">
                       +216 58826329
                     </a>
                   </p>
-                  <p className="text-[10px] text-silk-grey">Mon - Sat: 9:00 AM - 7:00 PM</p>
+                  <p className="text-[10px] text-silk-grey">{t("Mon - Sat: 9:00 AM - 7:00 PM")}</p>
                 </div>
               </div>
 
@@ -58,10 +61,10 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <span className="font-bold uppercase tracking-wider block text-silk-black">
-                    Email Support
+                    {t("Email Support")}
                   </span>
                   <p className="text-silk-grey mt-0.5">contact@silk-streetwear.com</p>
-                  <p className="text-[10px] text-silk-grey">Response within 24 hours</p>
+                  <p className="text-[10px] text-silk-grey">{t("Response within 24 hours")}</p>
                 </div>
               </div>
 
@@ -71,16 +74,16 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <span className="font-bold uppercase tracking-wider block text-silk-black">
-                    Studio & Atelier
+                    {t("Studio & Atelier")}
                   </span>
-                  <p className="text-silk-grey mt-0.5">Monastir, Tunisia</p>
+                  <p className="text-silk-grey mt-0.5">{t("Monastir, Tunisia")}</p>
                 </div>
               </div>
             </div>
 
             <div className="pt-6 border-t border-silk-border text-[11px] text-silk-grey">
-              <strong>Cash on Delivery guarantee:</strong> Every order is accompanied by tracking and
-              a phone confirmation call before delivery.
+              <strong>{t("Cash on Delivery guarantee:")}</strong>{" "}
+              {t("Every order is accompanied by tracking and a phone confirmation call before delivery.")}
             </div>
           </div>
 
@@ -92,22 +95,21 @@ export default function ContactPage() {
                   <CheckCircle2 size={24} />
                 </div>
                 <h3 className="text-base font-bold uppercase tracking-wider text-silk-black">
-                  Message Transmitted
+                  {t("Message Transmitted")}
                 </h3>
                 <p className="text-xs text-silk-grey max-w-xs mx-auto">
-                  Thank you for reaching out. A Silk representative will review your inquiry and
-                  contact you shortly.
+                  {t("Thank you for reaching out. A Silk representative will review your inquiry and contact you shortly.")}
                 </p>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
                 <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-silk-black mb-2">
-                  Send a Message
+                  {t("Send a Message")}
                 </h3>
 
                 <div className="space-y-1">
                   <label className="text-[11px] uppercase tracking-wider text-silk-grey font-medium">
-                    Your Name *
+                    {t("Your Name *")}
                   </label>
                   <input
                     type="text"
@@ -119,7 +121,7 @@ export default function ContactPage() {
 
                 <div className="space-y-1">
                   <label className="text-[11px] uppercase tracking-wider text-silk-grey font-medium">
-                    Email Address *
+                    {t("Email Address *")}
                   </label>
                   <input
                     type="email"
@@ -131,7 +133,7 @@ export default function ContactPage() {
 
                 <div className="space-y-1">
                   <label className="text-[11px] uppercase tracking-wider text-silk-grey font-medium">
-                    Order Number (Optional)
+                    {t("Order Number (Optional)")}
                   </label>
                   <input
                     type="text"
@@ -142,12 +144,12 @@ export default function ContactPage() {
 
                 <div className="space-y-1">
                   <label className="text-[11px] uppercase tracking-wider text-silk-grey font-medium">
-                    Message *
+                    {t("Message *")}
                   </label>
                   <textarea
                     rows={4}
                     required
-                    placeholder="How can we assist you today?"
+                    placeholder={t("How can we assist you today?")}
                     className="w-full bg-silk-cream/20 border border-silk-border text-xs px-3.5 py-2.5 text-silk-black focus:outline-none focus:border-silk-black resize-none"
                   />
                 </div>
@@ -156,7 +158,7 @@ export default function ContactPage() {
                   type="submit"
                   className="w-full bg-silk-black text-white text-xs font-semibold uppercase tracking-widest py-3.5 px-6 hover:bg-silk-charcoal transition"
                 >
-                  Send Message
+                  {t("Send Message")}
                 </button>
               </form>
             )}

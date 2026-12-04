@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { withRetry } from "@/lib/with-retry";
 import { ProductInteractive } from "./product-interactive";
 import { ProductCard } from "@/components/ProductCard";
+import { Trans } from "@/lib/i18n";
 
 export const revalidate = 60; // ISR cache 60s
 
@@ -50,17 +51,17 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
         {/* Breadcrumb */}
         <nav className="flex items-center space-x-2 text-xs text-silk-grey mb-8">
           <Link href="/" className="hover:text-black">
-            Home
+            <Trans>Home</Trans>
           </Link>
           <span>/</span>
           <Link href="/shop" className="hover:text-black">
-            Shop
+            <Trans>Shop</Trans>
           </Link>
           {product.category && (
             <>
               <span>/</span>
               <Link href={`/shop?category=${product.category.slug}`} className="hover:text-black">
-                {product.category.nameEn}
+                <Trans>{product.category.nameEn}</Trans>
               </Link>
             </>
           )}
@@ -75,7 +76,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
         {related.length > 0 && (
           <div className="mt-24 pt-12 border-t border-silk-border">
             <h2 className="text-sm font-bold uppercase tracking-[0.2em] text-silk-black mb-8 text-center sm:text-left">
-              You May Also Like
+              <Trans>You May Also Like</Trans>
             </h2>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
               {related.map((item) => (

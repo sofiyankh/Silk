@@ -3,6 +3,7 @@
 import React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { SlidersHorizontal, RotateCcw } from "@/components/icons";
+import { useLang } from "@/lib/i18n";
 
 interface Category {
   id: string;
@@ -13,6 +14,7 @@ interface Category {
 
 export function ShopFilters({ categories }: { categories: Category[] }) {
   const router = useRouter();
+  const { t } = useLang();
   const searchParams = useSearchParams();
   const [mobileOpen, setMobileOpen] = React.useState(false);
 
@@ -52,10 +54,10 @@ export function ShopFilters({ categories }: { categories: Category[] }) {
       >
         <span className="flex items-center gap-2">
           <SlidersHorizontal size={14} />
-          <span>Filters & Sort {hasActiveFilters && "(Active)"}</span>
+          <span>{hasActiveFilters ? t("Filters & Sort (Active)") : t("Filters & Sort")}</span>
         </span>
         <span className="text-silk-grey text-[11px] font-normal">
-          {mobileOpen ? "Hide" : "Show"}
+          {mobileOpen ? t("Hide") : t("Show")}
         </span>
       </button>
 
@@ -63,7 +65,7 @@ export function ShopFilters({ categories }: { categories: Category[] }) {
         {/* Categories */}
       <div className="space-y-3">
         <h3 className="text-xs font-bold uppercase tracking-widest text-silk-black flex items-center justify-between">
-          <span>Categories</span>
+          <span>{t("Categories")}</span>
           <SlidersHorizontal size={14} className="text-silk-grey" />
         </h3>
         <ul className="space-y-2 text-xs text-silk-grey">
@@ -74,7 +76,7 @@ export function ShopFilters({ categories }: { categories: Category[] }) {
                 !currentCategory ? "text-silk-black font-bold underline" : ""
               }`}
             >
-              All Products
+              {t("All Products")}
             </button>
           </li>
           {categories.map((cat) => (
@@ -85,7 +87,7 @@ export function ShopFilters({ categories }: { categories: Category[] }) {
                   currentCategory === cat.slug ? "text-silk-black font-bold underline" : ""
                 }`}
               >
-                {cat.nameEn}
+                {t(cat.nameEn)}
               </button>
             </li>
           ))}
@@ -95,7 +97,7 @@ export function ShopFilters({ categories }: { categories: Category[] }) {
       {/* Size Filter */}
       <div className="space-y-3 pt-6 border-t border-silk-border">
         <h3 className="text-xs font-bold uppercase tracking-widest text-silk-black">
-          Filter by Size
+          {t("Filter by Size")}
         </h3>
         <div className="grid grid-cols-3 gap-1.5">
           {sizes.map((s) => (
@@ -117,14 +119,14 @@ export function ShopFilters({ categories }: { categories: Category[] }) {
       {/* Color Filter */}
       <div className="space-y-3 pt-6 border-t border-silk-border">
         <h3 className="text-xs font-bold uppercase tracking-widest text-silk-black">
-          Filter by Color
+          {t("Filter by Color")}
         </h3>
         <div className="flex flex-wrap gap-2.5">
           {colors.map((c) => (
             <button
               key={c.label}
               onClick={() => updateParam("color", currentColor === c.label ? null : c.label)}
-              title={c.label}
+              title={t(c.label)}
               style={{ backgroundColor: c.hex }}
               className={`w-6 h-6 rounded-full transition-transform ${
                 c.border ? "border border-silk-border" : ""
@@ -140,15 +142,15 @@ export function ShopFilters({ categories }: { categories: Category[] }) {
 
       {/* Sort By */}
       <div className="space-y-3 pt-6 border-t border-silk-border">
-        <h3 className="text-xs font-bold uppercase tracking-widest text-silk-black">Sort By</h3>
+        <h3 className="text-xs font-bold uppercase tracking-widest text-silk-black">{t("Sort By")}</h3>
         <select
           value={currentSort}
           onChange={(e) => updateParam("sort", e.target.value || null)}
           className="w-full bg-white border border-silk-border text-xs py-2 px-2.5 text-silk-charcoal focus:outline-none focus:border-silk-black"
         >
-          <option value="">Newest Arrivals</option>
-          <option value="price-asc">Price: Low to High</option>
-          <option value="price-desc">Price: High to Low</option>
+          <option value="">{t("Newest Arrivals")}</option>
+          <option value="price-asc">{t("Price: Low to High")}</option>
+          <option value="price-desc">{t("Price: High to Low")}</option>
         </select>
       </div>
 
@@ -159,7 +161,7 @@ export function ShopFilters({ categories }: { categories: Category[] }) {
             className="flex items-center gap-1.5 text-xs text-silk-grey hover:text-black uppercase tracking-wider font-semibold pt-2"
           >
             <RotateCcw size={12} />
-            <span>Clear All Filters</span>
+            <span>{t("Clear All Filters")}</span>
           </button>
         )}
       </div>

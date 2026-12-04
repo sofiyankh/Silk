@@ -4,6 +4,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { withRetry } from "@/lib/with-retry";
 import { ProductCard } from "@/components/ProductCard";
+import { Trans } from "@/lib/i18n";
 import { ShopFilters } from "./shop-filters";
 
 export const revalidate = 60; // ISR cache 60s
@@ -86,13 +87,17 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
         />
         <div className="relative z-10 text-center space-y-2 px-4">
           <span className="text-[10px] tracking-[0.3em] uppercase text-white/70 block">
-            Autumn / Winter Archive
+            <Trans>Autumn / Winter Archive</Trans>
           </span>
           <h1 className="text-3xl sm:text-5xl font-bold uppercase tracking-tight">
-            {category ? category.toUpperCase() : "HOODIES"}
+            {category ? (
+              <Trans>{category.charAt(0).toUpperCase() + category.slice(1)}</Trans>
+            ) : (
+              <Trans>HOODIES</Trans>
+            )}
           </h1>
           <p className="text-xs sm:text-sm text-white/80 font-light tracking-wide">
-            Comfort meets style. Heavyweight streetwear engineered for every day.
+            <Trans>Comfort meets style. Heavyweight streetwear engineered for every day.</Trans>
           </p>
         </div>
       </div>
@@ -102,21 +107,23 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-silk-border text-xs text-silk-grey gap-2">
           <div className="flex items-center gap-2">
             <Link href="/" className="hover:text-black">
-              Home
+              <Trans>Home</Trans>
             </Link>
             <span>/</span>
             <Link href="/shop" className="hover:text-black">
-              Shop
+              <Trans>Shop</Trans>
             </Link>
             {category && (
               <>
                 <span>/</span>
-                <span className="capitalize text-silk-black font-medium">{category}</span>
+                <span className="capitalize text-silk-black font-medium">
+                  <Trans>{category.charAt(0).toUpperCase() + category.slice(1)}</Trans>
+                </span>
               </>
             )}
           </div>
           <span className="text-silk-charcoal font-medium">
-            Showing {filteredProducts.length} pieces
+            <Trans>Showing</Trans> {filteredProducts.length} <Trans>pieces</Trans>
           </span>
         </div>
 
@@ -131,12 +138,14 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
           <div className="lg:col-span-3">
             {filteredProducts.length === 0 ? (
               <div className="text-center py-24 border border-dashed border-silk-border p-8 space-y-4">
-                <p className="text-silk-grey text-sm">No products found matching your active filters.</p>
+                <p className="text-silk-grey text-sm">
+                  <Trans>No products found matching your active filters.</Trans>
+                </p>
                 <Link
                   href="/shop"
                   className="inline-block text-xs uppercase font-medium tracking-widest bg-silk-black text-white px-5 py-2.5"
                 >
-                  Reset All Filters
+                  <Trans>Reset All Filters</Trans>
                 </Link>
               </div>
             ) : (

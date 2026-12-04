@@ -16,24 +16,42 @@ import {
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/money";
 import { DashboardSearch } from "./dashboard-search";
+import { AdminDbError } from "@/components/AdminDbError";
 
 export const revalidate = 0;
 
 export default async function AdminDashboardPage() {
-  const [products, dbOrders] = await Promise.all([
-    db.product.findMany({
-      include: {
-        category: true,
-        variants: true,
-      },
-    }),
-    db.order.findMany({
-      include: {
-        items: true,
-      },
-      orderBy: { createdAt: "desc" },
-    }),
-  ]);
+  let products: any[] = [];
+  let dbOrders: any[] = [];
+  try {
+    [products, dbOrders] = await Promise.all([
+      db.product.findMany({
+        include: {
+          category: true,
+          variants: true,
+        },
+      }),
+      db.order.findMany({
+        select: {
+          id: true,
+          number: true,
+          createdAt: true,
+          contactName: true,
+          contactPhone: true,
+          city: true,
+          totalMillimes: true,
+          status: true,
+          items: {
+            select: { quantity: true },
+          },
+        },
+        orderBy: { createdAt: "desc" },
+      }),
+    ]);
+  } catch (err: any) {
+    console.error("[Admin] DB unavailable:", err?.message || err);
+    return <AdminDbError />;
+  }
 
   const allOrdersList = dbOrders.map((o) => ({
     id: o.id,

@@ -1,0 +1,934 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SILK Studio — Hoodie Designer</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root{--ink:#171717;--muted:#6b6b6b;--line:#e7e7e5;--bg:#f4f4f2;--accent:#15803d;--accent-dark:#166534;--accent-soft:#ecfdf3;--accent-line:#b7e4c7;--accent-ink:#14532d;--ref:#d9480f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,Arial,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}
+svg.lucide{width:16px;height:16px;flex:none}
+.app{min-height:100vh;display:flex;flex-direction:column}
+.previewOnly{display:none}
+body.preview .previewOnly{display:block}
+body.preview .editOnly{display:none!important}
+
+/* ---------- header ---------- */
+.top{background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:10px 20px;gap:14px;flex-wrap:wrap}
+.logo{font:italic 28px Georgia,serif;letter-spacing:-2px}.logo small{display:block;font:8px Arial;letter-spacing:2.4px;text-align:center;margin-top:-4px}
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.stepTab{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px 7px 8px;color:#444;font-size:13px}
+.stepTab .num{width:22px;height:22px;border-radius:50%;background:#efefed;display:grid;place-items:center;font-size:11px;font-weight:700}
+.stepTab .num svg{width:13px;height:13px;stroke-width:3}
+.stepTab:hover{border-color:#999}
+.stepTab.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.stepTab.active .num{background:#fff;color:var(--ink)}
+.stepTab.done:not(.active) .num{background:var(--accent);color:#fff}
+.actions{display:flex;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #d9d9d6;background:#fff;padding:9px 14px;border-radius:8px;color:#222;font-size:13px;transition:background .15s,border-color .15s}
+.btn:hover:not(:disabled){border-color:#888;background:#fafafa}
+.btn.dark{background:var(--ink);color:#fff;border-color:var(--ink)}.btn.dark:hover:not(:disabled){background:#333}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}.btn.primary:hover:not(:disabled){background:var(--accent-dark)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.big{padding:13px 16px;font-size:14px;width:100%}
+.linkBtn{border:0;background:transparent;color:var(--muted);padding:8px 4px;font-size:13px}.linkBtn:hover{color:var(--ink);text-decoration:underline}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg .btn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+select,.numIn{width:100%;border:1px solid #d9d9d6;background:#fff;border-radius:8px;padding:8px 10px;font-size:13px;color:#222}
+select:focus,.numIn:focus{outline:2px solid var(--accent-line);border-color:var(--accent)}
+.numIn:disabled{background:#f3f3f1;color:#999}
+
+/* size chips + chart */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-width:42px;padding:8px 10px;border:1px solid #d9d9d6;background:#fff;border-radius:8px;font-size:13px;font-weight:600;color:#333}
+.chip:hover{border-color:#888}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.sizeStat{margin-top:10px;font-size:12px;color:var(--accent-ink);background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:8px;padding:8px 10px;line-height:1.6}
+details.chart{margin-top:10px;font-size:12px}
+details.chart summary{cursor:pointer;color:#555;font-weight:600}
+.sizeTbl{width:100%;border-collapse:collapse;margin-top:8px;font-size:12px}
+.sizeTbl th,.sizeTbl td{padding:4px 6px;text-align:center;border-bottom:1px solid var(--line)}
+.sizeTbl th{color:#777;font-weight:600}
+.sizeTbl tr.on td{background:var(--accent-soft);font-weight:700;color:var(--accent-ink)}
+
+/* ---------- layout ---------- */
+.workspace{display:grid;grid-template-columns:270px minmax(420px,1fr) 300px;flex:1}
+.side{background:#fff;padding:18px 16px;border-right:1px solid var(--line);min-width:0}
+.right{border-right:0;border-left:1px solid var(--line)}
+.kicker{font-size:11px;text-transform:uppercase;letter-spacing:1.3px;color:#888;margin:0 0 8px}
+.title{font-size:20px;margin:0 0 16px;font-weight:700}
+.section{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:16px}
+.section:last-child{border-bottom:0;margin-bottom:0}
+.sectionHead{display:flex;align-items:center;gap:9px;margin:0 0 10px;font-size:14px;font-weight:700}
+.sectionHead .badge{width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:11px;flex:none}
+.sectionHead svg{color:var(--accent)}
+.tip{font-size:12px;color:var(--muted);line-height:1.55;margin:6px 0 0}
+.fieldLabel{display:block;font-size:12px;color:#555;margin:10px 0 4px;font-weight:600}
+.upload{border:2px dashed #c9c9c5;background:#fafafa;text-align:center;padding:16px 10px;color:#555;border-radius:10px;transition:.15s}
+.upload.over{border-color:var(--accent);background:var(--accent-soft)}
+.upload small{display:block;margin-top:8px;font-size:11px;color:#888}
+
+.toolrow{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tool{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #dcdcd8;background:#fff;padding:9px 6px;font-size:12px;color:#444;border-radius:8px}
+.tool.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+.layer{display:flex;align-items:center;gap:8px;padding:6px;border:1px solid transparent;border-radius:8px;margin:4px 0;background:#fff}
+.layer.active{background:var(--accent-soft);border-color:var(--accent-line)}
+.layer .thumb{width:34px;height:34px;border-radius:6px;background:#efefed;flex:none;object-fit:contain}
+.layer .lname{flex:1;min-width:0;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:transparent;border:0;padding:6px 0;text-align:left;color:inherit}
+.layer .iconBtn{display:grid;place-items:center;border:0;background:transparent;padding:6px;color:#777;border-radius:6px}
+.layer .iconBtn:hover{background:#eee;color:#111}
+.sumPiece{padding:10px 0;border-bottom:1px solid var(--line)}
+.sumPiece:last-child{border-bottom:0}
+.sumHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sumHead b{display:block;font-size:13px}.sumHead small{color:var(--muted);font-size:12px}
+.sumHead .btn{padding:5px 9px;font-size:12px}
+.sumArt{font-size:12px;color:#444;margin:6px 0 0 8px;padding-left:8px;border-left:2px solid var(--accent-line)}
+.sumArt span{display:block;color:var(--muted)}
+
+/* ---------- center ---------- */
+.center{padding:16px 20px 14px;display:flex;flex-direction:column;min-width:0}
+.hint{display:flex;align-items:center;gap:12px;background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent-ink);border-radius:10px;padding:11px 14px;margin-bottom:12px;font-size:14px;min-height:48px}
+.hint .ico{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff}
+.hint .ico svg{width:17px;height:17px}
+.hint b{font-weight:700}
+.stage{flex:1;min-height:560px;background:#efefef;border:1px solid #e0e0dd;border-radius:10px;position:relative;display:flex;justify-content:center;align-items:center;overflow:hidden;background-image:linear-gradient(#e6e6e6 1px,transparent 1px),linear-gradient(90deg,#e6e6e6 1px,transparent 1px);background-size:28px 28px}
+.stage.hand{cursor:grab}.stage.hand.panning{cursor:grabbing}.stage.hand .art-object{cursor:grab}
+.stage.dragover{outline:3px dashed var(--accent);outline-offset:-10px;background-color:#e9f5ec}
+body.preview .stage{display:none}
+.stageLabel{position:absolute;top:12px;left:14px;color:#999;font-size:11px;letter-spacing:1.2px;pointer-events:none}
+
+/* flat pattern piece (real sewing shape, real proportions) */
+.pattern{position:relative;width:min(88%,calc(min(440px,58vh)*var(--arn,1)));aspect-ratio:var(--ar,1);isolation:isolate;--fabric:#ffffff;--stroke:#111}
+.pattern .shape{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:0}
+.pattern .shape path{fill:var(--fabric);stroke:var(--stroke);stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.pattern .shape path.stitch{fill:none;stroke-width:1;stroke-dasharray:6 5;opacity:.6}
+.pattern .guide{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:2;pointer-events:none}
+.pattern .guide path{fill:#0000000d;stroke:#444;stroke-width:1.4;stroke-dasharray:7 5;vector-effect:non-scaling-stroke}
+.artClip{position:absolute;inset:0;z-index:1;pointer-events:none}
+.art-item{position:absolute;pointer-events:none;transform-origin:center center}
+.art-item img{display:block;width:100%;height:100%;object-fit:fill}
+.patternLabel{position:absolute;bottom:-54px;left:0;right:0;text-align:center;color:#777;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;pointer-events:none}
+.dimH,.dimB,.dimV{position:absolute;pointer-events:none;z-index:1;color:#333}
+.dimH{left:0;right:0;top:-26px;height:10px;border-left:1.5px solid #666;border-right:1.5px solid #666}
+.dimB{bottom:-26px;height:10px;border-left:1.5px solid #666;border-right:1.5px solid #666}
+.dimV{top:0;bottom:0;left:-28px;width:10px;border-top:1.5px solid #666;border-bottom:1.5px solid #666}
+.dimH:before,.dimB:before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1.5px solid #666}
+.dimV:before{content:"";position:absolute;top:0;bottom:0;left:50%;border-left:1.5px solid #666}
+.dimH span,.dimB span,.dimV span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#efefef;padding:0 6px;font-size:11px;font-weight:600;white-space:nowrap}
+.dimV span{transform:translate(-50%,-50%) rotate(-90deg)}
+.refObj{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);border:2px dashed var(--ref);background:#d9480f12;z-index:4;pointer-events:none;display:grid;place-items:center}
+.refObj span{font-size:11px;font-weight:700;color:var(--ref);background:#ffffffd9;padding:1px 6px;border-radius:4px;text-align:center}
+.sizeTag{position:absolute;z-index:9;transform:translate(-50%,8px);background:var(--ink);color:#fff;font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;white-space:nowrap;pointer-events:none}
+.emptyCta{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:70%;padding:20px 10px;border:2px dashed #7fc79a;background:#ffffffe6;color:var(--accent-ink);border-radius:12px;text-align:center;font-weight:600;z-index:5}
+.emptyCta:hover{background:var(--accent-soft);border-color:var(--accent)}
+.emptyCta .plus{display:grid;place-items:center;margin-bottom:6px}
+.emptyCta .plus svg{width:34px;height:34px;stroke-width:1.5}
+.emptyCta small{display:block;font-weight:400;color:#4b8a63;margin-top:3px;font-size:12px}
+.art-object{position:absolute;z-index:3;cursor:move;touch-action:none;user-select:none;transform-origin:center center}
+.art-object:hover:not(.selected):after{content:"";position:absolute;inset:0;border:1px dashed #666;pointer-events:none}
+.art-object img{display:block;width:100%;height:100%;object-fit:fill;pointer-events:none;-webkit-user-drag:none;opacity:.22}
+.art-object.selected:after{content:"";position:absolute;inset:0;border:2px solid var(--accent);pointer-events:none}
+.handle{position:absolute;width:14px;height:14px;background:#fff;border:2px solid var(--accent);border-radius:3px;z-index:8;display:none;padding:0;box-shadow:0 1px 3px #0003;touch-action:none}
+.art-object.selected .handle{display:block}
+.handle.nw{left:-8px;top:-8px;cursor:nwse-resize}.handle.n{left:50%;top:-8px;width:12px;height:16px;transform:translateX(-50%);cursor:ns-resize}
+.handle.ne{right:-8px;top:-8px;cursor:nesw-resize}.handle.e{right:-8px;top:50%;width:16px;height:12px;transform:translateY(-50%);cursor:ew-resize}
+.handle.se{right:-8px;bottom:-8px;cursor:nwse-resize}.handle.s{left:50%;bottom:-8px;width:12px;height:16px;transform:translateX(-50%);cursor:ns-resize}
+.handle.sw{left:-8px;bottom:-8px;cursor:nesw-resize}.handle.w{left:-8px;top:50%;width:16px;height:12px;transform:translateY(-50%);cursor:ew-resize}
+.rotate-stem{display:none;position:absolute;left:50%;top:-26px;height:22px;border-left:2px solid var(--accent);z-index:4;pointer-events:none}
+.rotate-handle{display:none;position:absolute;left:50%;top:-38px;transform:translateX(-50%);width:14px;height:14px;padding:0;border:2px solid var(--accent);background:#fff;border-radius:50%;z-index:6;cursor:grab;touch-action:none}
+.art-object.selected .rotate-stem,.art-object.selected .rotate-handle{display:block}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:#777;font-size:12px;padding-top:10px}
+.legend .sq{display:inline-block;width:10px;height:10px;border:2px solid var(--accent);background:#fff;margin-right:5px;vertical-align:-1px;border-radius:2px}
+.legend .sq.round{border-radius:50%}
+.legend .sq.dash{border:1.5px dashed #444;background:#0000000d}
+.previewNote{color:#777;font-size:12px;padding-top:10px}
+
+/* final stitched hoodie */
+.previewStage{display:none;flex:1;min-height:560px;background:#fff;border:1px solid #e2e2df;border-radius:10px;align-items:center;justify-content:center;padding:12px}
+body.preview .previewStage{display:flex}
+#previewHost{width:100%}
+#previewHost svg{display:block;width:100%;height:auto;max-height:74vh}
+
+.navrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:12px}
+.navrow .btn{min-width:130px}.stepcaption{text-align:center;color:#777;font-size:12px}
+
+/* ---------- right ---------- */
+.presetGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.preset{padding:9px 5px;border:1px solid #dcdcd8;background:#fff;color:#444;font-size:12px;text-align:center;border-radius:8px}
+.preset:hover:not(:disabled){border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.preset:disabled{opacity:.45;cursor:not-allowed}
+.actionGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.actionGrid .btn{padding:9px 6px;font-size:12px}
+.cmGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cmGrid label{font-size:11px;color:#666;font-weight:600}
+.cmGrid .numIn{margin-top:3px}
+.cmpText{font-size:12px;color:var(--accent-ink);background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:8px;padding:8px 10px;margin-top:10px}
+.swatches{display:flex;gap:10px;margin-top:6px}
+.swatch{width:28px;height:28px;border-radius:50%;border:1px solid #ccc;padding:0}.swatch.active{outline:2px solid var(--accent);outline-offset:3px}
+.checkRow{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:#555}
+.checkRow input{width:16px;height:16px;accent-color:var(--accent)}
+.stack{display:grid;gap:8px}
+
+.footer{border-top:1px solid var(--line);background:#fff;display:flex;justify-content:space-between;align-items:center;padding:9px 20px;color:#999;font-size:11px;gap:10px;flex-wrap:wrap}
+
+/* ---------- toast + welcome ---------- */
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#171717;color:#fff;padding:11px 18px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:90;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.overlay{position:fixed;inset:0;background:#0006;display:none;place-items:center;z-index:50;padding:16px}
+.overlay.show{display:grid}
+.modal{background:#fff;border-radius:16px;padding:28px;max-width:520px;width:100%;box-shadow:0 20px 60px #0004}
+.modal h2{margin:0 0 6px;font-size:22px;display:flex;align-items:center;gap:10px}.modal h2 svg{width:24px;height:24px;color:var(--accent)}
+.modal p.sub{margin:0 0 18px;color:var(--muted)}
+.how{display:grid;gap:12px;margin-bottom:22px}
+.how div{display:flex;gap:14px;align-items:flex-start;background:#f7f7f5;border-radius:10px;padding:12px 14px}
+.how .n{width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.how b{display:block}.how span{color:var(--muted);font-size:13px}
+.modal .btn+.btn,.modal .linkBtn{margin-top:8px}.modal .linkBtn{display:block;margin-inline:auto}
+
+/* ---------- guided tips tour ---------- */
+#tourBlock{position:fixed;inset:0;z-index:70;display:none;background:transparent}
+#tourSpot{position:fixed;z-index:71;display:none;border-radius:12px;box-shadow:0 0 0 9999px #000a;outline:3px solid var(--accent);outline-offset:0;pointer-events:none;transition:left .25s,top .25s,width .25s,height .25s}
+#tourTip{position:fixed;z-index:72;display:none;width:330px;max-width:calc(100vw - 24px);background:#fff;border-radius:14px;padding:16px 18px 14px;box-shadow:0 18px 50px #0005}
+.tipHead{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.tipIcon{width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none}
+.tipIcon svg{width:17px;height:17px}
+.tipHead b{font-size:15px;flex:1}
+#tipCount{font-size:11px;color:#888;white-space:nowrap}
+#tipText{margin:0 0 14px;color:#444;font-size:13.5px;line-height:1.55}
+.tipBar{height:4px;background:#eceeec;border-radius:4px;margin-bottom:12px;overflow:hidden}
+.tipBar i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.tipFoot{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tipFoot .grp{display:flex;gap:6px}
+
+@media(max-width:1050px){.workspace{grid-template-columns:230px minmax(340px,1fr)}.right{grid-column:1/-1;border:0;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}.right .section{border:0;margin:0}.stage{min-height:520px}}
+@media(max-width:700px){.workspace{display:flex;flex-direction:column}.center{order:-1;padding:12px}.stage{min-height:500px}.pattern{width:min(84%,calc(360px*var(--arn,1)))}.side{border:0;border-top:1px solid var(--line)}.right{display:block}.right .section{border-bottom:1px solid var(--line);margin-bottom:16px}.stepTab span.t{display:none}.stepTab{padding:7px}.top{padding:10px 12px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+ <div class="logo">Silk<small>DESIGN STUDIO</small></div>
+ <nav class="steps" id="stepTabs" aria-label="Garment pieces"></nav>
+ <div class="actions">
+  <button class="btn" id="undoBtn" title="Undo (Ctrl+Z)" disabled><i data-lucide="undo-2"></i>Undo</button>
+  <button class="btn" id="helpBtn" title="Replay the guided tour"><i data-lucide="circle-help"></i>Tour</button>
+  <button class="btn" id="saveBtn" title="Download your design as a project file"><i data-lucide="save"></i>Save</button>
+  <button class="btn primary" id="finishTop">Preview final model<i data-lucide="arrow-right"></i></button>
+ </div>
+</header>
+
+<main class="workspace">
+ <!-- LEFT -->
+ <aside class="side">
+  <p class="kicker" id="panelKicker">You are designing</p><h2 class="title" id="panelTitle">Front panel</h2>
+
+  <div class="section editOnly" id="secUpload">
+   <h3 class="sectionHead"><span class="badge">1</span>Add your artwork</h3>
+   <div class="upload" id="dropZone">
+    <button class="btn primary big" id="chooseBtn"><i data-lucide="image-plus"></i>Choose an image</button>
+    <small>or drag a PNG / JPG / SVG anywhere onto the piece<br>Transparent PNG works best</small>
+    <input id="fileInput" type="file" accept="image/png,image/jpeg,image/svg+xml" multiple hidden>
+   </div>
+  </div>
+
+  <div class="section editOnly" id="secTools">
+   <h3 class="sectionHead"><span class="badge">2</span>Arrange it</h3>
+   <div class="toolrow">
+    <button class="tool active" data-tool="move" title="Select and move artwork (V)"><i data-lucide="mouse-pointer-2"></i>Select &amp; move</button>
+    <button class="tool" data-tool="hand" title="Pan the view (H)"><i data-lucide="hand"></i>Pan view</button>
+   </div>
+   <p class="tip" id="toolHint"></p>
+  </div>
+
+  <div class="section editOnly" id="secLayers">
+   <div style="display:flex;justify-content:space-between;align-items:center"><h3 class="sectionHead" style="margin:0"><span class="badge">3</span>Your layers</h3><span class="kicker" id="layerCount" style="margin:0">0</span></div>
+   <div id="layerList" style="margin-top:8px"></div>
+  </div>
+
+  <div class="section previewOnly" id="secSummary">
+   <h3 class="sectionHead"><i data-lucide="ruler"></i>Pieces and design sizes</h3>
+   <div id="summaryList"></div>
+   <p class="tip">All sizes are in centimeters for the selected unisex size. Click Edit to change a piece.</p>
+  </div>
+ </aside>
+
+ <!-- CENTER -->
+ <section class="center">
+  <div class="hint" id="hint"><span class="ico" id="hintIco"></span><div id="hintText"></div></div>
+  <div class="stage" id="stage">
+   <span class="stageLabel">FLAT PATTERN · <span id="stageName">FRONT PANEL</span></span>
+   <div class="pattern" id="pattern">
+    <svg class="shape" id="shapeSvg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="shapePath" d=""/><path id="stitchPath" class="stitch" d=""/></svg>
+    <svg class="guide" id="guideSvg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="guidePath" d=""/></svg>
+    <div class="dimH"><span id="dimHText"></span></div>
+    <div class="dimV"><span id="dimVText"></span></div>
+    <div class="dimB" id="dimB"><span id="dimBText"></span></div>
+    <button class="emptyCta" id="emptyCta" type="button"><span class="plus"><i data-lucide="plus"></i></span>Click to add your artwork<small>or drop an image here</small></button>
+    <div class="patternLabel" id="patternLabel">Front panel</div>
+   </div>
+  </div>
+  <div class="previewStage" id="previewStage"><div id="previewHost"></div></div>
+  <div class="legend editOnly" id="legend">
+   <span><span class="sq"></span>Drag white squares to resize</span>
+   <span><span class="sq round"></span>Drag the round dot to rotate</span>
+   <span>Faded artwork is outside the fabric and will be cut off</span>
+   <span id="legendPocket"><span class="sq dash"></span>Dashed area is covered by the pocket</span>
+   <span id="legendSleeve"><span class="sq dash"></span>Dashed area is what you see from the front: the sleeve wraps around the arm</span>
+   <span id="selectionStatus">Nothing selected</span>
+  </div>
+  <div class="previewNote previewOnly">Stitched hoodie at the real size for the selected unisex size. Each sleeve is a tube, so the view shows the middle half of the sleeve piece. Hood, cuffs and hem rib stay plain for now.</div>
+  <div class="navrow" id="navRow">
+   <button class="btn" id="prevBtn" disabled><i data-lucide="arrow-left"></i>Previous</button>
+   <div class="stepcaption" id="stepCaption"></div>
+   <button class="btn dark" id="nextBtn">Next</button>
+  </div>
+ </section>
+
+ <!-- RIGHT -->
+ <aside class="side right">
+  <div class="section" id="secSize">
+   <h3 class="sectionHead"><i data-lucide="ruler"></i>Unisex size</h3>
+   <div class="chips" id="sizeChips"></div>
+   <div class="sizeStat" id="sizeStat"></div>
+   <details class="chart"><summary>Unisex size chart (flat, cm)</summary><div id="sizeTable"></div></details>
+   <label class="fieldLabel" for="refSel">Compare with a real object</label>
+   <select id="refSel">
+    <option value="none">None</option>
+    <option value="card">Credit card (8.6 × 5.4 cm)</option>
+    <option value="phone">Smartphone (7.1 × 14.7 cm)</option>
+    <option value="a5">A5 page (14.8 × 21 cm)</option>
+    <option value="a4">A4 sheet (21 × 29.7 cm)</option>
+    <option value="a3">A3 sheet (29.7 × 42 cm)</option>
+   </select>
+   <p class="tip" id="sizeNote"></p>
+  </div>
+
+  <div class="section editOnly" id="secPresets">
+   <h3 class="sectionHead"><i data-lucide="map-pin"></i>Quick positions</h3>
+   <p class="tip" style="margin:-4px 0 10px" id="presetNote"></p>
+   <div class="presetGrid" id="presetGrid"></div>
+  </div>
+
+  <div class="section editOnly" id="secDesign">
+   <h3 class="sectionHead"><i data-lucide="move-diagonal"></i>Design size and position (cm)</h3>
+   <div class="cmGrid">
+    <div><label for="inW">Width</label><input class="numIn" id="inW" type="number" step="0.5" min="0.5"></div>
+    <div><label for="inH">Height</label><input class="numIn" id="inH" type="number" step="0.5" min="0.5"></div>
+    <div><label for="inTop">From top edge</label><input class="numIn" id="inTop" type="number" step="0.5"></div>
+    <div><label for="inCx">From center (+ right)</label><input class="numIn" id="inCx" type="number" step="0.5"></div>
+   </div>
+   <div class="cmpText" id="cmpText">Select an artwork to see its real size.</div>
+  </div>
+
+  <div class="section editOnly" id="secAdjust">
+   <h3 class="sectionHead"><i data-lucide="sliders-horizontal"></i>Adjust selected artwork</h3>
+   <div class="actionGrid">
+    <button class="btn" id="smaller"><i data-lucide="minus"></i>Smaller</button><button class="btn" id="larger"><i data-lucide="plus"></i>Larger</button>
+    <button class="btn" id="rotateLeft"><i data-lucide="rotate-ccw"></i>Rotate left</button><button class="btn" id="rotateRight"><i data-lucide="rotate-cw"></i>Rotate right</button>
+    <button class="btn" id="flipH"><i data-lucide="flip-horizontal"></i>Flip</button><button class="btn" id="centerArt"><i data-lucide="crosshair"></i>Center</button>
+   </div>
+   <label class="checkRow"><input type="checkbox" id="ratioLock"> Keep proportions when resizing</label>
+   <button class="btn" id="deleteLayer" style="width:100%;margin-top:10px"><i data-lucide="trash-2"></i>Delete artwork</button>
+   <p class="tip">Shortcuts: arrow keys nudge, Delete removes, Shift while rotating snaps to 15 degrees.</p>
+  </div>
+
+  <div class="section" id="secColor">
+   <h3 class="sectionHead"><i data-lucide="palette"></i>Garment color</h3>
+   <div class="swatches" id="colors">
+    <button class="swatch active" title="White" data-color="#ffffff" style="background:#ffffff"></button>
+    <button class="swatch" title="Cream" data-color="#efede7" style="background:#efede7"></button>
+    <button class="swatch" title="Black" data-color="#252525" style="background:#252525"></button>
+    <button class="swatch" title="Grey" data-color="#999999" style="background:#999999"></button>
+    <button class="swatch" title="Beige" data-color="#c7b69f" style="background:#c7b69f"></button>
+   </div>
+   <p class="tip">Preview only. The final fabric look comes from the 3D model.</p>
+  </div>
+
+  <div class="section previewOnly" id="secPvOpts">
+   <h3 class="sectionHead"><i data-lucide="eye"></i>View</h3>
+   <div class="seg"><button class="btn on" id="pvFront">Front view</button><button class="btn" id="pvBack">Back view</button></div>
+   <label class="checkRow"><input type="checkbox" id="chkDims" checked> Show measurements in cm</label>
+  </div>
+
+  <div class="section editOnly" id="secProgress">
+   <h3 class="sectionHead"><i data-lucide="list-checks"></i>Progress</h3>
+   <p class="tip" id="completionText" style="margin-top:0"></p>
+   <button class="btn dark big" id="finishBtn" style="margin-top:10px">Preview final model</button>
+  </div>
+
+  <div class="section previewOnly" id="secExport">
+   <h3 class="sectionHead"><i data-lucide="download"></i>Export</h3>
+   <div class="stack">
+    <button class="btn primary big" id="dlPng"><i data-lucide="image"></i>Download preview image (PNG)</button>
+    <button class="btn big" id="dlJson"><i data-lucide="file-json"></i>Export project (.json)</button>
+    <button class="btn big" id="to3d" disabled title="Coming in the next step"><i data-lucide="box"></i>Continue to 3D (next step)</button>
+   </div>
+   <p class="tip">The project file keeps the size, every piece in cm and every design position, so the 3D step can map them onto the hoodie.</p>
+  </div>
+ </aside>
+</main>
+<footer class="footer"><span>SILK STUDIO · 2D DESIGNER</span><span>Stage 1 of 2 — Artwork placement</span><span id="footerPanel"></span></footer>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<!-- welcome -->
+<div class="overlay" id="welcome">
+ <div class="modal" role="dialog" aria-modal="true" aria-labelledby="wTitle">
+  <h2 id="wTitle"><i data-lucide="shirt"></i>Welcome to Silk Studio</h2>
+  <p class="sub">Design a unisex hoodie one flat pattern piece at a time, in real centimeters:</p>
+  <div class="how">
+   <div><span class="n">1</span><p style="margin:0"><b>Pick a size and add artwork</b><span>XS to 3XL, one unisex chart. Each piece shows its real size in cm.</span></p></div>
+   <div><span class="n">2</span><p style="margin:0"><b>Place it at the right size</b><span>Drag it, or type the exact width, height and position in cm. Compare with an A4 sheet or a credit card.</span></p></div>
+   <div><span class="n">3</span><p style="margin:0"><b>See the stitched hoodie</b><span>Front, back, sleeves and pocket sewn together with your designs, before the 3D step.</span></p></div>
+  </div>
+  <button class="btn primary big" id="welcomeTour"><i data-lucide="lightbulb"></i>Take the quick tour</button>
+  <button class="linkBtn" id="welcomeSkip">Skip, I will explore on my own</button>
+ </div>
+</div>
+
+<!-- guided tips tour -->
+<div id="tourBlock"></div>
+<div id="tourSpot"></div>
+<div id="tourTip" role="dialog" aria-live="polite">
+ <div class="tipHead"><span class="tipIcon" id="tipIcon"></span><b id="tipTitle"></b><span id="tipCount"></span></div>
+ <div class="tipBar"><i id="tipBar"></i></div>
+ <p id="tipText"></p>
+ <div class="tipFoot">
+  <button class="linkBtn" id="tipSkip">Skip tour</button>
+  <div class="grp"><button class="btn" id="tipPrev"><i data-lucide="arrow-left"></i>Back</button><button class="btn primary" id="tipNext">Next</button></div>
+ </div>
+</div>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id),order=['front','back','right','left','pocket'];
+const refreshIcons=()=>{if(window.lucide)window.lucide.createIcons()};
+const ic=n=>`<i data-lucide="${n}"></i>`;
+
+/* ---------- real sewing-pattern shapes (traced from the flat pattern sheet) ---------- */
+const SHAPES={
+ front:{box:[177,132,320,371],bottom:[193,480],bLabel:'Hem',d:'M281,132 L198,168 C210,205 212,238 203,266 C197,281 188,291 177,297 L193,503 L480,503 L497,297 C485,291 476,281 470,266 C461,238 463,205 475,168 L392,132 C388,150 385,162 374,172 C364,183 351,187 337,187 C322,187 309,183 299,172 C289,162 285,150 281,132 Z'},
+ back:{box:[528,133,319,370],bottom:[545,829],bLabel:'Hem',d:'M634,133 L549,168 C558,205 561,235 549,267 C543,281 536,291 528,297 L545,503 L829,503 L847,297 C838,291 831,281 825,267 C813,235 816,205 825,168 L741,133 C730,146 715,150 690,151 C665,150 648,146 634,133 Z'},
+ sleeve:{box:[57,527,235,318],bottom:[108,241],bLabel:'Wrist',d:'M57,597 C85,585 103,565 118,550 C135,533 155,527 175,527 C198,527 218,533 233,550 C248,566 268,585 292,597 C268,665 248,740 241,845 L108,845 C105,745 90,665 57,597 Z'},
+ pocket:{box:[0,0,200,117],bottom:[0,200],bLabel:'Bottom',d:'M30,0 L170,0 L200,117 L0,117 Z',stitch:'M34,8 L166,8 L192,109 L8,109 Z'}
+};
+const POCKET_AT=[236.5,386];                 // where the pocket sits on the front panel (pattern units)
+const WIN='translate(175 0) scale(0.5 1) translate(-175 0)'; // sleeve tube: the middle half of the piece is visible
+/* unisex size chart, flat measurements in cm */
+const RIB=7,CUFF=7;                          // hem rib and cuff height in cm
+const CHART={XS:{chest:55,length:67,sleeve:59},S:{chest:58,length:69,sleeve:61},M:{chest:61,length:71,sleeve:63},L:{chest:64,length:73,sleeve:65},XL:{chest:67,length:75,sleeve:67},XXL:{chest:70,length:77,sleeve:69},'3XL':{chest:73,length:79,sleeve:71}};
+const REFS={card:['Credit card',5.4,8.56],phone:['Smartphone',7.1,14.7],a5:['A5 page',14.8,21],a4:['A4 sheet',21,29.7],a3:['A3 sheet',29.7,42]};
+const meta={
+ front:{title:'Front panel',short:'Front',caption:'Front panel · Main body',shape:'front',group:'front'},
+ back:{title:'Back panel',short:'Back',caption:'Back panel · Main body',shape:'back',group:'back'},
+ right:{title:'Right sleeve',short:'Right sleeve',caption:'Right sleeve · Flat, unfolded',shape:'sleeve',group:'sleeves'},
+ left:{title:'Left sleeve',short:'Left sleeve',caption:'Left sleeve · Flat, unfolded',shape:'sleeve',group:'sleeves'},
+ pocket:{title:'Pocket',short:'Pocket',caption:'Kangaroo pocket · Sewn on the front',shape:'pocket',group:'pocket'}
+};
+const panels={front:{layers:[]},back:{layers:[]},right:{layers:[]},left:{layers:[]},pocket:{layers:[]}};
+// x, y, width, height are percentages of each piece's bounding box
+const presets={
+ front:[['Upper chest',50,32,30,17],['Left chest',66,30,20,14],['Right chest',34,30,20,14],['Center chest',50,45,40,26],['Lower front',50,72,38,24],['Full front',50,54,64,64]],
+ back:[['Upper back',50,28,46,22],['Center back',50,50,46,40],['Lower back',50,76,40,22],['Upper left',32,30,26,18],['Upper right',68,30,26,18],['Full back',50,54,66,66]],
+ sleeves:[['Cap',50,15,48,14],['Upper sleeve',50,30,50,18],['Mid sleeve',50,52,46,20],['Lower sleeve',50,80,38,16],['Full sleeve',50,55,50,70],['Long strip',50,55,16,70]],
+ pocket:[['Center',50,50,50,45],['Top',50,28,50,28],['Bottom',50,72,60,30],['Left',30,50,30,45],['Right',70,50,30,45],['Full pocket',50,50,86,82]]
+};
+const toolHints={move:'Click artwork to select it, then drag to move.',hand:'Drag the canvas to slide the piece around. Artwork is locked in this mode.'};
+let step=0,tool='move',selected=null,gesture=null,color='#ffffff',layerId=0,pan={x:0,y:0},history=[],toastTimer=null,tourIdx=-1;
+let sizeKey='M',refKey='none',pvView='front',showDims=true;
+const inPreview=()=>step===5;
+const active=()=>order[Math.min(step,4)],panel=()=>panels[active()],getLayer=id=>panel().layers.find(x=>x.id===id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+/* centimeters per pattern unit for the chosen size */
+const kx=()=>CHART[sizeKey].chest/320;
+const kyB=()=>(CHART[sizeKey].length-RIB)/371;
+const kyS=()=>(CHART[sizeKey].sleeve-CUFF)/318;
+const kyOf=k=>k==='sleeve'?kyS():kyB();
+const pieceCm=k=>{const b=SHAPES[k].box;return[b[2]*kx(),b[3]*kyOf(k)]};
+const fmt=n=>(Math.round(n*10)/10).toFixed(1);
+function isDark(){let h=color.replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h,16),r=n>>16&255,g=n>>8&255,b=n&255;return(0.299*r+0.587*g+0.114*b)/255<0.4}
+const strokeColor=()=>isDark()?'#b5b5b5':'#111111';
+
+/* clip paths for the editor (bounding-box units so they scale with the piece) */
+(()=>{const w=document.createElement('div');w.innerHTML=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${Object.entries(SHAPES).map(([k,s])=>`<clipPath id="clip-${k}" clipPathUnits="objectBoundingBox"><path transform="scale(${1/s.box[2]} ${1/s.box[3]}) translate(${-s.box[0]} ${-s.box[1]})" d="${s.d}"/></clipPath>`).join('')}</defs></svg>`;document.body.appendChild(w)})();
+
+/* ---------- helpers ---------- */
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2600)}
+function pushHistory(){history.push(structuredClone(order.map(k=>panels[k].layers)));if(history.length>60)history.shift();$('undoBtn').disabled=false}
+function undo(){
+ if(!history.length)return;
+ const snap=history.pop();order.forEach((k,i)=>panels[k].layers=snap[i]);
+ if(!getLayer(selected))selected=null;
+ $('undoBtn').disabled=!history.length;draw();toast('Undone');
+}
+function compareText(w,h){
+ const a=[Math.max(w,h),Math.min(w,h)];let best=null,bs=1e9;
+ Object.values(REFS).forEach(([name,rw,rh])=>{const s=Math.abs(Math.log(a[0]/rh))+Math.abs(Math.log(a[1]/rw));if(s<bs){bs=s;best=[name,rw,rh]}});
+ if(bs<=0.9)return `About the size of ${/^[AEIOU]/i.test(best[0])?'an':'a'} ${best[0]} (${best[2]} × ${best[1]} cm).`;
+ return w*h>29.7*42?'Larger than an A3 sheet.':'Smaller than a credit card.';
+}
+function renderSizeChips(){
+ const host=$('sizeChips');host.innerHTML='';
+ Object.keys(CHART).forEach(k=>{const b=document.createElement('button');b.className='chip'+(k===sizeKey?' on':'');b.textContent=k;b.title='Size '+k;b.onclick=()=>{sizeKey=k;draw()};host.appendChild(b)});
+ const c=CHART[sizeKey];
+ $('sizeStat').innerHTML=`<b>Size ${sizeKey}</b> · chest ${c.chest} cm · length ${c.length} cm · sleeve ${c.sleeve} cm`;
+ $('sizeTable').innerHTML=`<table class="sizeTbl"><tr><th>Size</th><th>Chest</th><th>Length</th><th>Sleeve</th></tr>${Object.entries(CHART).map(([k,v])=>`<tr class="${k===sizeKey?'on':''}"><td>${k}</td><td>${v.chest}</td><td>${v.length}</td><td>${v.sleeve}</td></tr>`).join('')}</table><p class="tip">Chest is the flat width under the arms. Length runs from the high shoulder point to the hem. Sleeve runs from the shoulder seam to the cuff end. One chart for everyone (unisex).</p>`;
+}
+
+/* ---------- editor rendering ---------- */
+function select(id){selected=id;renderLayers();renderPattern();renderPresets();updateUI()}
+function renderLayers(){
+ const list=$('layerList');list.innerHTML='';$('layerCount').textContent=panel().layers.length+' layer'+(panel().layers.length===1?'':'s');
+ if(!panel().layers.length){list.innerHTML='<p class="tip" style="margin:0">Nothing here yet. Add an image in step 1.</p>';return}
+ [...panel().layers].reverse().forEach(l=>{
+  const row=document.createElement('div');row.className='layer'+(l.id===selected?' active':'');
+  const thumb=document.createElement('img');thumb.className='thumb';thumb.src=l.src;thumb.alt='';
+  const name=document.createElement('button');name.className='lname';name.textContent=l.name;name.title='Select this artwork';name.onclick=()=>{if(!l.visible){pushHistory();l.visible=true}select(l.id)};
+  const vis=document.createElement('button');vis.className='iconBtn';vis.title=l.visible?'Hide':'Show';vis.innerHTML=ic(l.visible?'eye':'eye-off');vis.onclick=()=>{pushHistory();l.visible=!l.visible;if(!l.visible&&selected===l.id)selected=null;renderPattern();renderLayers();renderPresets();updateUI()};
+  const del=document.createElement('button');del.className='iconBtn';del.title='Delete';del.innerHTML=ic('trash-2');del.onclick=()=>deleteLayer(l.id);
+  row.append(thumb,name,vis,del);list.appendChild(row);
+ });
+ refreshIcons();
+}
+function handle(cls){const h=document.createElement('button');h.type='button';h.className='handle '+cls;h.dataset.handle=cls;h.setAttribute('aria-label','Resize '+cls);return h}
+function applyTransform(obj,l){obj.style.left=l.x+'%';obj.style.top=l.y+'%';obj.style.width=l.width+'%';obj.style.height=l.height+'%';obj.style.transform=`translate(-50%,-50%) rotate(${l.rotation}deg) scaleX(${l.flip?-1:1})`}
+function renderPattern(){
+ const p=$('pattern'),m=meta[active()],sh=SHAPES[m.shape],[pw,ph]=pieceCm(m.shape);
+ p.style.setProperty('--fabric',color);p.style.setProperty('--stroke',strokeColor());
+ p.style.setProperty('--ar',pw+' / '+ph);p.style.setProperty('--arn',pw/ph); // real-world proportions
+ p.style.transform=`translate(${pan.x}px,${pan.y}px)`;
+ $('shapeSvg').setAttribute('viewBox',sh.box.join(' '));$('shapePath').setAttribute('d',sh.d);$('stitchPath').setAttribute('d',sh.stitch||'');
+ // dimension lines
+ $('dimHText').textContent=fmt(pw)+' cm';$('dimVText').textContent=fmt(ph)+' cm';
+ const b0=(sh.bottom[0]-sh.box[0])/sh.box[2]*100,b1=(sh.bottom[1]-sh.box[0])/sh.box[2]*100;
+ $('dimB').style.left=b0+'%';$('dimB').style.width=(b1-b0)+'%';$('dimBText').textContent=`${sh.bLabel} ${fmt((sh.bottom[1]-sh.bottom[0])*kx())} cm`;
+ // guides: pocket zone on the front, visible half on the sleeves
+ const g=$('guideSvg'),gp=$('guidePath');
+ if(active()==='front'){g.style.display='block';g.setAttribute('viewBox',SHAPES.front.box.join(' '));gp.setAttribute('d',SHAPES.pocket.d);gp.setAttribute('transform',`translate(${POCKET_AT[0]} ${POCKET_AT[1]})`)}
+ else if(m.shape==='sleeve'){g.style.display='block';g.setAttribute('viewBox',SHAPES.sleeve.box.join(' '));gp.setAttribute('d',SHAPES.sleeve.d);gp.setAttribute('transform',WIN)}
+ else g.style.display='none';
+ p.querySelectorAll('.art-object,.artClip,.refObj,.sizeTag').forEach(x=>x.remove());
+ $('emptyCta').style.display=panel().layers.length?'none':'block';$('patternLabel').textContent=m.title;
+ const clip=document.createElement('div');clip.className='artClip';clip.style.clipPath=`url(#clip-${m.shape})`;p.appendChild(clip);
+ panel().layers.forEach(l=>{
+  if(!l.visible)return;
+  const item=document.createElement('div');item.className='art-item';item.dataset.id=l.id;applyTransform(item,l);
+  const im=document.createElement('img');im.src=l.src;im.alt='';im.draggable=false;item.appendChild(im);clip.appendChild(item);
+  const obj=document.createElement('div');obj.className='art-object'+(l.id===selected?' selected':'');obj.dataset.id=l.id;
+  applyTransform(obj,l);
+  const img=document.createElement('img');img.src=l.src;img.alt=l.name;img.draggable=false;obj.appendChild(img);
+  if(l.id===selected){['nw','n','ne','e','se','s','sw','w'].forEach(c=>obj.appendChild(handle(c)));const stem=document.createElement('span');stem.className='rotate-stem';obj.appendChild(stem);const rh=document.createElement('button');rh.type='button';rh.className='rotate-handle';rh.dataset.handle='rotate';rh.setAttribute('aria-label','Rotate artwork');obj.appendChild(rh)}
+  obj.addEventListener('pointerdown',onObjectDown);p.appendChild(obj);
+  if(l.id===selected){const tag=document.createElement('div');tag.className='sizeTag';tag.id='sizeTag';p.appendChild(tag)}
+ });
+ if(refKey!=='none'){
+  const [name,rw,rh]=REFS[refKey],r=document.createElement('div');r.className='refObj';
+  r.style.width=(rw/pw*100)+'%';r.style.height=(rh/ph*100)+'%';
+  r.innerHTML=`<span>${name}<br>${rw} × ${rh} cm</span>`;p.appendChild(r);
+ }
+ updateMeasure();
+}
+function renderPresets(){
+ const host=$('presetGrid');host.innerHTML='';
+ presets[meta[active()].group].forEach(([name,x,y,w,h])=>{
+  const b=document.createElement('button');b.className='preset';b.textContent=name;b.disabled=!getLayer(selected);
+  b.onclick=()=>{const l=getLayer(selected);if(!l)return;pushHistory();l.x=x;l.y=y;l.width=w;l.height=h;renderPattern();updateUI()};
+  host.appendChild(b);
+ });
+}
+function renderStepTabs(){
+ const host=$('stepTabs');host.innerHTML='';
+ const items=order.map((k,i)=>({label:meta[k].short,title:meta[k].title,done:panels[k].layers.length>0,n:i+1})).concat([{label:'Final model',title:'Final stitched hoodie',done:false,n:ic('eye')}]);
+ items.forEach((it,i)=>{
+  const b=document.createElement('button');b.className='stepTab'+(i===step?' active':'')+(it.done?' done':'');
+  b.innerHTML=`<span class="num">${it.done&&i!==step?ic('check'):it.n}</span><span class="t">${it.label}</span>`;
+  b.title=it.title;b.onclick=()=>goTo(i);host.appendChild(b);
+ });
+}
+function setHint(ico,html){$('hintIco').innerHTML=ic(ico);$('hintText').innerHTML=html}
+/* live size readout for the selected artwork */
+function setVal(id,v){const el=$(id);if(document.activeElement!==el)el.value=v}
+function updateMeasure(){
+ const l=getLayer(selected),dis=!l||inPreview();
+ ['inW','inH','inTop','inCx'].forEach(id=>$(id).disabled=dis);
+ const tag=$('sizeTag');
+ if(!l||inPreview()){['inW','inH','inTop','inCx'].forEach(id=>setVal(id,''));$('cmpText').textContent='Select an artwork to see its real size.';if(tag)tag.remove();return}
+ const [pw,ph]=pieceCm(meta[active()].shape),w=l.width/100*pw,h=l.height/100*ph;
+ setVal('inW',fmt(w));setVal('inH',fmt(h));setVal('inTop',fmt((l.y-l.height/2)/100*ph));setVal('inCx',fmt((l.x-50)/100*pw));
+ $('cmpText').textContent=compareText(w,h);
+ if(tag){tag.textContent=`${fmt(w)} × ${fmt(h)} cm`;tag.style.left=l.x+'%';tag.style.top=(l.y+l.height/2)+'%'}
+}
+function updateUI(){
+ const pv=inPreview(),l=getLayer(selected),has=!!l,hasArt=panel().layers.length>0;
+ $('selectionStatus').textContent=has?'Selected: '+l.name:'Nothing selected';
+ $('legendPocket').style.display=active()==='front'?'':'none';
+ $('legendSleeve').style.display=meta[active()].shape==='sleeve'?'':'none';
+ ['smaller','larger','rotateLeft','rotateRight','flipH','centerArt','deleteLayer'].forEach(id=>$(id).disabled=!has);
+ document.querySelectorAll('.preset').forEach(b=>b.disabled=!has);
+ $('presetNote').textContent=has?'Tap a spot to snap your artwork there. You can still drag it afterwards.':'Select an artwork first, then tap a spot to snap it there.';
+ $('toolHint').textContent=toolHints[tool];
+ $('sizeNote').textContent=`Changing the size rescales the pieces to the new measurements. Your designs keep their position and proportions on the piece, so their cm values change with the size.`;
+ const name=meta[active()].short;
+ if(pv)setHint('layout-dashboard','<b>Final stitched hoodie.</b> All pieces sewn together with your designs, sizes in cm. Not right? Click a tab above or Edit on a piece. Happy? Export it.');
+ else if(tool==='hand')setHint('hand','<b>Pan mode.</b> Drag the canvas to move the view. Press <b>V</b> to go back to editing.');
+ else if(!hasArt)setHint('image-plus',`<b>Start here:</b> add artwork for the ${name.toLowerCase()}. Click the big <b>plus</b> on the piece, or drop an image on it.`);
+ else if(!has)setHint('mouse-pointer-click','<b>Click your artwork</b> on the piece (or in the Layers list) to select it. Its size in cm appears on the right.');
+ else if(step<4)setHint('move','<b>Drag</b> to move · <b>white squares</b> resize · <b>round dot</b> rotates. Or type exact <b>cm</b> values on the right. Then click <b>Next</b>.');
+ else setHint('move','<b>Drag</b> to move · <b>white squares</b> resize · <b>round dot</b> rotates. Last piece: click <b>Next</b> to see the stitched hoodie.');
+ const done=order.filter(k=>panels[k].layers.length>0).length;
+ $('completionText').textContent=done+' of 5 pieces have artwork. You can skip a piece if you want it plain.';
+ renderStepTabs();renderSizeChips();
+ const nextNames=['Back','Right sleeve','Left sleeve','Pocket','Final model'];
+ $('nextBtn').innerHTML=step<5?`Next: ${nextNames[step]}${ic('arrow-right')}`:`${ic('download')}Export project`;
+ $('prevBtn').disabled=step===0;
+ $('finishTop').innerHTML=pv?`${ic('download')}Export project`:`Preview final model${ic('arrow-right')}`;
+ $('finishBtn').textContent='Preview final model';
+ $('pvFront').classList.toggle('on',pvView==='front');$('pvBack').classList.toggle('on',pvView==='back');
+ updateMeasure();
+ refreshIcons();
+}
+function draw(){
+ const pv=inPreview(),id=active(),m=meta[id];
+ document.body.classList.toggle('preview',pv);
+ $('panelKicker').textContent=pv?'Review':'You are designing';
+ $('panelTitle').textContent=pv?'Final stitched hoodie':m.title;
+ $('stageName').textContent=m.title.toUpperCase();
+ $('stepCaption').textContent=pv?`Final check · Unisex size ${sizeKey}`:`Piece ${step+1} of 5 · ${m.caption}`;
+ $('footerPanel').textContent=pv?'Final stitched hoodie':'Current piece: '+m.title;
+ if(pv){selected=null;renderSummary();renderPreview()}
+ else{
+  if(!getLayer(selected)||!getLayer(selected).visible)selected=panel().layers.find(l=>l.visible)?.id??null;
+  renderLayers();renderPattern();renderPresets();
+ }
+ updateUI();
+}
+function goTo(i){if(i===step)return;step=i;pan={x:0,y:0};selected=null;draw()}
+function renderSummary(){
+ const host=$('summaryList');host.innerHTML='';
+ order.forEach((k,i)=>{
+  const [pw,ph]=pieceCm(meta[k].shape),box=document.createElement('div');box.className='sumPiece';
+  const head=document.createElement('div');head.className='sumHead';
+  head.innerHTML=`<span><b>${meta[k].title}</b><small>${fmt(pw)} × ${fmt(ph)} cm</small></span>`;
+  const b=document.createElement('button');b.className='btn';b.innerHTML=ic('pencil')+'Edit';b.onclick=()=>goTo(i);head.appendChild(b);box.appendChild(head);
+  panels[k].layers.filter(l=>l.visible).forEach(l=>{
+   const w=l.width/100*pw,h=l.height/100*ph,d=document.createElement('div');d.className='sumArt';
+   const nm=document.createElement('div');nm.textContent=l.name;nm.style.cssText='overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+   const sp=document.createElement('span');sp.textContent=`${fmt(w)} × ${fmt(h)} cm · ${fmt((l.y-l.height/2)/100*ph)} cm from top`;
+   d.append(nm,sp);box.appendChild(d);
+  });
+  host.appendChild(box);
+ });
+ refreshIcons();
+}
+
+/* ---------- final stitched hoodie (drawn in real centimeters) ---------- */
+function pvArt(layers,box){
+ const [bx,by,bw,bh]=box;
+ return layers.filter(l=>l.visible).map(l=>{
+  const cx=bx+l.x/100*bw,cy=by+l.y/100*bh,w=l.width/100*bw,h=l.height/100*bh;
+  return `<image href="${l.src}" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" preserveAspectRatio="none" transform="translate(${cx} ${cy}) rotate(${l.rotation}) scale(${l.flip?-1:1} 1)"/>`;
+ }).join('');
+}
+function buildPreview(){
+ const c=CHART[sizeKey],X=kx(),YB=kyB(),YS=kyS(),hw=c.chest/2;
+ const stroke=strokeColor(),dark=isDark(),rib=dark?'#5a5a5a':'#d2d2d2',tagInk=dark?'#ffffff':'#111111',tagHalo=dark?'#000000':'#ffffff';
+ const font='font-family="Inter,Arial,sans-serif"',line=`stroke="${stroke}" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"`;
+ const fsU=2.3/X,haloU=0.7/X;
+ // the front/back pattern piece scaled to real size, with its center on x=0 and the high shoulder point on y=0
+ const bodyTf=`scale(${X} ${YB}) translate(-336.5 -132)`;
+ const tags=(layers,box,ky,upright)=>!showDims?'':layers.filter(l=>l.visible).map(l=>{
+  const cx=box[0]+l.x/100*box[2],cy=box[1]+l.y/100*box[3],w=l.width/100*box[2]*X,h=l.height/100*box[3]*ky,ty=cy+l.height/100*box[3]/2+2.4/ky;
+  return `<text transform="translate(${cx} ${ty}) rotate(${upright})" text-anchor="middle" font-size="${fsU}" font-weight="700" fill="${tagInk}" stroke="${tagHalo}" stroke-width="${haloU}" paint-order="stroke" ${font}>${fmt(w)} × ${fmt(h)} cm</text>`;
+ }).join('');
+ const piece=(key,layers,tf,extra='',upright=0)=>{
+  const sh=SHAPES[key],ky=key==='sleeve'?YS:YB,pe=key==='sleeve'?` transform="${WIN}"`:'';
+  return `<g transform="${tf}"><path d="${sh.d}"${pe} fill="${color}"/><g clip-path="url(#pvc-${key})">${pvArt(layers,sh.box)}</g><path d="${sh.d}"${pe} fill="none" ${line}/>${sh.stitch?`<path d="${sh.stitch}" fill="none" stroke="${stroke}" stroke-width="1" stroke-dasharray="6 5" opacity=".6" vector-effect="non-scaling-stroke"/>`:''}${extra}${tags(layers,sh.box,ky,upright)}</g>`;
+ };
+ const hem=(x,w,y)=>{const h=RIB/YB;let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${color}" ${line}/>`;for(let i=x+11;i<x+w-4;i+=11)s+=`<line x1="${i}" y1="${y+2}" x2="${i}" y2="${y+h-2}" stroke="${rib}" stroke-width="1" vector-effect="non-scaling-stroke"/>`;return `<g transform="${bodyTf}">${s}</g>`};
+ const cuff=(()=>{const h=CUFF/YS;let s=`<rect x="144" y="845" width="61" height="${h}" fill="${color}" ${line}/>`;for(let x=151;x<203;x+=7)s+=`<line x1="${x}" y1="847" x2="${x}" y2="${845+h-2}" stroke="${rib}" stroke-width="1" vector-effect="non-scaling-stroke"/>`;return s})();
+ // sleeves hang from the shoulder end and open outward; each is a tube so the middle half of the piece is visible
+ const A=28,rad=A*Math.PI/180,sn=Math.sin(rad),cs=Math.cos(rad),sx0=138.5*X,sy0=36*YB;
+ const sleeveTf=s=>`translate(${s*sx0} ${sy0}) rotate(${-s*A}) scale(${X} ${YS}) translate(-175 -527)`;
+ const dimInk='#444',dimTxt=`font-size="2.8" font-weight="700" fill="${dimInk}" stroke="#fff" stroke-width="0.8" paint-order="stroke" ${font}`;
+ const sleeveDim=s=>{
+  if(!showDims)return '';
+  const d=[s*sn,cs],n=[-s*cs,-sn],off=6,P=[s*sx0,sy0];
+  const a1=[P[0]+n[0]*off,P[1]+n[1]*off],a2=[a1[0]+d[0]*c.sleeve,a1[1]+d[1]*c.sleeve];
+  const mid=[(a1[0]+a2[0])/2+n[0]*3.4,(a1[1]+a2[1])/2+n[1]*3.4],ang=Math.atan2(d[1],d[0])*180/Math.PI-(s<0?180:0);
+  const tk=(p)=>`<line x1="${p[0]-n[1]*1.6}" y1="${p[1]+n[0]*1.6}" x2="${p[0]+n[1]*1.6}" y2="${p[1]-n[0]*1.6}"/>`;
+  return `<g stroke="${dimInk}" stroke-width="1.4" vector-effect="non-scaling-stroke"><line x1="${a1[0]}" y1="${a1[1]}" x2="${a2[0]}" y2="${a2[1]}" vector-effect="non-scaling-stroke"/>${tk(a1)}${tk(a2)}</g><text transform="translate(${mid[0]} ${mid[1]}) rotate(${ang})" text-anchor="middle" ${dimTxt}>Sleeve ${c.sleeve} cm</text>`;
+ };
+ const kind=pvView,lv=kind==='front'?'right':'left',rv=kind==='front'?'left':'right';
+ let s=piece('sleeve',panels[lv].layers,sleeveTf(-1),cuff,-A)+piece('sleeve',panels[rv].layers,sleeveTf(1),cuff,A);
+ if(kind==='front'){
+  s+=`<g transform="${bodyTf}"><path d="M256,37 L417,37 C427,70 425,105 407,145 L266,145 C248,105 246,70 256,37 Z" fill="${color}" ${line}/></g>`;
+  s+=piece('front',panels.front.layers,bodyTf)+hem(193,287,503);
+  s+=piece('pocket',panels.pocket.layers,`${bodyTf} translate(${POCKET_AT[0]} ${POCKET_AT[1]})`);
+  s+=`<g transform="${bodyTf}"><path d="M273,50 L400,50 L392,132 C388,150 385,162 374,172 C364,183 351,187 337,187 C322,187 309,183 299,172 C289,162 285,150 281,132 Z" fill="url(#pvg)" ${line}/><line x1="337" y1="50" x2="337" y2="115" stroke="#9a9a9a" stroke-width="1.4" vector-effect="non-scaling-stroke"/></g>`;
+ }else{
+  s+=piece('back',panels.back.layers,`${bodyTf} translate(-351 -1)`)+hem(194,284,502);
+  s+=`<g transform="${bodyTf}"><path d="M256,37 L417,37 C429,80 429,130 412,170 C392,205 362,225 337,232 C312,225 282,205 262,170 C245,130 245,80 256,37 Z" fill="${color}" ${line}/><line x1="337" y1="37" x2="337" y2="232" stroke="#9a9a9a" stroke-width="1.4" vector-effect="non-scaling-stroke"/></g>`;
+ }
+ // real-object comparison drawn on the chest at true scale
+ if(refKey!=='none'){
+  const [name,rw,rh]=REFS[refKey],w=rw/X,h=rh/YB;
+  s+=`<g transform="${bodyTf}"><rect x="${336.5-w/2}" y="${285-h/2}" width="${w}" height="${h}" fill="#d9480f14" stroke="#d9480f" stroke-width="2" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"/></g><text x="0" y="${(285-132)*YB+rh/2+3.4}" text-anchor="middle" font-size="2.6" font-weight="700" fill="#d9480f" stroke="#fff" stroke-width="0.8" paint-order="stroke" ${font}>${name} ${rw} × ${rh} cm</text>`;
+ }
+ if(showDims){
+  const yb=c.length+9;
+  s+=`<g stroke="${dimInk}" stroke-width="1.4" vector-effect="non-scaling-stroke"><line x1="${-hw}" y1="${yb}" x2="${hw}" y2="${yb}"/><line x1="${-hw}" y1="${yb-1.6}" x2="${-hw}" y2="${yb+1.6}"/><line x1="${hw}" y1="${yb-1.6}" x2="${hw}" y2="${yb+1.6}"/></g><text x="0" y="${yb+5.2}" text-anchor="middle" ${dimTxt}>Chest width ${c.chest} cm</text>`;
+  s+=`<g stroke="${dimInk}" stroke-width="1.4" vector-effect="non-scaling-stroke"><line x1="74" y1="0" x2="74" y2="${c.length}"/><line x1="72.4" y1="0" x2="76" y2="0"/><line x1="72.4" y1="${c.length}" x2="76" y2="${c.length}"/></g><text transform="translate(77.4 ${c.length/2}) rotate(-90)" text-anchor="middle" ${dimTxt}>Length ${c.length} cm</text>`;
+  s+=sleeveDim(-1)+sleeveDim(1);
+  s+=`<g stroke="#111" stroke-width="2" vector-effect="non-scaling-stroke"><line x1="-78" y1="${yb+12}" x2="-68" y2="${yb+12}"/><line x1="-78" y1="${yb+10.4}" x2="-78" y2="${yb+13.6}"/><line x1="-68" y1="${yb+10.4}" x2="-68" y2="${yb+13.6}"/></g><text x="-73" y="${yb+9}" text-anchor="middle" font-size="2.6" font-weight="700" fill="#111" ${font}>10 cm</text>`;
+ }
+ s+=`<text x="0" y="${c.length+27}" text-anchor="middle" font-size="2.8" letter-spacing="0.9" fill="#888" ${font}>${kind.toUpperCase()} VIEW · UNISEX SIZE ${sizeKey}</text>`;
+ const defs=`<defs>${Object.entries(SHAPES).map(([k,sh])=>`<clipPath id="pvc-${k}"><path d="${sh.d}"${k==='sleeve'?` transform="${WIN}"`:''}/></clipPath>`).join('')}<linearGradient id="pvg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6d6d6"/><stop offset="1" stop-color="#f1f1f1"/></linearGradient></defs>`;
+ return `<svg id="previewSvg" xmlns="http://www.w3.org/2000/svg" viewBox="-84 -24 168 138">${defs}<rect x="-84" y="-24" width="168" height="138" fill="#ffffff"/>${s}</svg>`;
+}
+function renderPreview(){$('previewHost').innerHTML=buildPreview()}
+function exportPng(){
+ try{
+  const svg=$('previewSvg'),vb=svg.viewBox.baseVal,W=2400,H=Math.round(W*vb.height/vb.width);
+  const clone=svg.cloneNode(true);clone.setAttribute('width',W);clone.setAttribute('height',H);
+  const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)],{type:'image/svg+xml;charset=utf-8'}));
+  const img=new Image();
+  img.onload=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(img,0,0,W,H);URL.revokeObjectURL(url);
+   c.toBlob(b=>{const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=`silk-hoodie-${pvView}-${sizeKey}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);toast('Preview image downloaded')},'image/png')};
+  img.onerror=()=>toast('Could not create the image');
+  img.src=url;
+ }catch(e){toast('Could not create the image')}
+}
+
+/* ---------- artwork ---------- */
+function addFile(file){
+ if(!file)return;
+ if(!file.type.startsWith('image/')){toast('That file is not an image. Try a PNG, JPG or SVG.');return}
+ const target=panel(),targetKey=active();
+ const reader=new FileReader();reader.onload=()=>{
+  const src=reader.result,probe=new Image();
+  probe.onload=()=>{
+   const [pw,ph]=pieceCm(meta[targetKey].shape),boxAR=pw/ph,nat=(probe.naturalWidth/probe.naturalHeight)||1;
+   let w=38,h=w*boxAR/nat;if(h>60){h=60;w=h*nat/boxAR}
+   pushHistory();
+   const l={id:++layerId,name:file.name,src,x:50,y:45,width:w,height:h,rotation:0,flip:false,visible:true};
+   target.layers.push(l);
+   if(!inPreview()&&active()===targetKey){selected=l.id;draw();toast('Artwork added. Drag it into place.')}else{draw()}
+  };
+  probe.src=src;
+ };reader.readAsDataURL(file);
+}
+function deleteLayer(id){
+ id=id??selected;if(!id)return;
+ pushHistory();panel().layers=panel().layers.filter(l=>l.id!==id);if(selected===id)selected=null;draw();toast('Artwork deleted. Undo is available.');
+}
+
+/* ---------- gestures ---------- */
+function onObjectDown(e){
+ if(tool==='hand')return;
+ e.stopPropagation();
+ const obj=e.currentTarget,id=Number(obj.dataset.id);
+ if(selected!==id){selected=id;renderLayers();renderPattern();renderPresets();updateUI()}
+ const l=getLayer(id),rect=$('pattern').getBoundingClientRect(),center={x:rect.left+rect.width*l.x/100,y:rect.top+rect.height*l.y/100};
+ const handleType=e.target.dataset?.handle||null;
+ pushHistory();
+ if(handleType==='rotate'){gesture={type:'rotate',id,startAngle:Math.atan2(e.clientY-center.y,e.clientX-center.x),startRotation:l.rotation,center};}
+ else if(handleType){gesture={type:'resize',id,startX:e.clientX,startY:e.clientY,startXPos:l.x,startYPos:l.y,startW:l.width,startH:l.height,rect,handle:handleType,rotation:l.rotation,flip:l.flip,ratio:l.width/l.height};}
+ else{gesture={type:'move',id,dx:e.clientX-center.x,dy:e.clientY-center.y,rect};}
+ gesture.pushed=true;gesture.changed=false;
+ e.preventDefault();
+ window.addEventListener('pointermove',onPointerMove);window.addEventListener('pointerup',onPointerUp);window.addEventListener('pointercancel',onPointerUp);
+}
+function onPointerMove(e){
+ if(!gesture)return;const g=gesture;
+ if(g.type==='pan'){pan.x=g.ox+e.clientX-g.sx;pan.y=g.oy+e.clientY-g.sy;$('pattern').style.transform=`translate(${pan.x}px,${pan.y}px)`;return}
+ const l=getLayer(g.id);if(!l)return;g.changed=true;
+ if(g.type==='move'){
+  l.x=clamp((e.clientX-g.dx-g.rect.left)/g.rect.width*100,-20,120);
+  l.y=clamp((e.clientY-g.dy-g.rect.top)/g.rect.height*100,-20,120);
+ }
+ if(g.type==='resize'){
+  const dx=e.clientX-g.startX,dy=e.clientY-g.startY,rad=g.rotation*Math.PI/180;
+  const localX=dx*Math.cos(rad)+dy*Math.sin(rad),localY=-dx*Math.sin(rad)+dy*Math.cos(rad);
+  const hasW=g.handle.includes('e')||g.handle.includes('w'),hasH=g.handle.includes('n')||g.handle.includes('s');
+  const signX=(g.handle.includes('w')?-1:1)*(g.flip?-1:1),signY=g.handle.includes('n')?-1:1;
+  let newW=g.startW+(hasW?signX*localX/g.rect.width*100:0);
+  let newH=g.startH+(hasH?signY*localY/g.rect.height*100:0);
+  if($('ratioLock').checked){
+   if(hasW&&hasH){const f=Math.max(.05,((newW/g.startW)+(newH/g.startH))/2);newW=g.startW*f;newH=g.startH*f}
+   else if(hasW)newH=newW/g.ratio;else if(hasH)newW=newH*g.ratio;
+  }
+  newW=clamp(newW,2,200);newH=clamp(newH,2,200);
+  const dW=newW-g.startW,dH=newH-g.startH;
+  const sx=(hasW?signX*dW/2:0)*g.rect.width/100,sy=(hasH?signY*dH/2:0)*g.rect.height/100;
+  const wx=sx*Math.cos(rad)-sy*Math.sin(rad),wy=sx*Math.sin(rad)+sy*Math.cos(rad);
+  l.x=clamp(g.startXPos+wx/g.rect.width*100,-20,120);l.y=clamp(g.startYPos+wy/g.rect.height*100,-20,120);l.width=newW;l.height=newH;
+ }
+ if(g.type==='rotate'){
+  const a=Math.atan2(e.clientY-g.center.y,e.clientX-g.center.x);let r=g.startRotation+(a-g.startAngle)*180/Math.PI;
+  if(e.shiftKey)r=Math.round(r/15)*15;l.rotation=r;
+ }
+ updateObjectInPlace(l);
+}
+function updateObjectInPlace(l){document.querySelectorAll(`[data-id="${l.id}"]`).forEach(o=>applyTransform(o,l));updateMeasure()}
+function onPointerUp(){
+ if(gesture&&gesture.pushed&&!gesture.changed){history.pop();$('undoBtn').disabled=!history.length}
+ gesture=null;$('stage').classList.remove('panning');
+ window.removeEventListener('pointermove',onPointerMove);window.removeEventListener('pointerup',onPointerUp);window.removeEventListener('pointercancel',onPointerUp);
+}
+
+/* ---------- wiring ---------- */
+function handleDrop(e){e.preventDefault();$('stage').classList.remove('dragover');$('dropZone').classList.remove('over');if(inPreview())return;[...e.dataTransfer.files].forEach(addFile)}
+$('chooseBtn').onclick=()=>$('fileInput').click();$('emptyCta').onclick=()=>$('fileInput').click();
+$('fileInput').onchange=e=>{[...e.target.files].forEach(addFile);e.target.value=''};
+$('dropZone').addEventListener('dragover',e=>{e.preventDefault();$('dropZone').classList.add('over')});$('dropZone').addEventListener('dragleave',()=>$('dropZone').classList.remove('over'));$('dropZone').addEventListener('drop',handleDrop);
+$('stage').addEventListener('dragover',e=>{if([...e.dataTransfer.types].includes('Files')){e.preventDefault();$('stage').classList.add('dragover')}});
+$('stage').addEventListener('dragleave',e=>{if(!e.currentTarget.contains(e.relatedTarget))$('stage').classList.remove('dragover')});
+$('stage').addEventListener('drop',handleDrop);
+$('stage').addEventListener('pointerdown',e=>{
+ if(tool==='hand'){
+  gesture={type:'pan',sx:e.clientX,sy:e.clientY,ox:pan.x,oy:pan.y};$('stage').classList.add('panning');e.preventDefault();
+  window.addEventListener('pointermove',onPointerMove);window.addEventListener('pointerup',onPointerUp);window.addEventListener('pointercancel',onPointerUp);return;
+ }
+ if(!e.target.closest('.art-object')&&!e.target.closest('.emptyCta')&&selected!==null){selected=null;renderLayers();renderPattern();renderPresets();updateUI()}
+});
+function setTool(t){tool=t;document.querySelectorAll('.tool').forEach(x=>x.classList.toggle('active',x.dataset.tool===t));$('stage').classList.toggle('hand',t==='hand');updateUI()}
+document.querySelectorAll('.tool').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
+$('deleteLayer').onclick=()=>deleteLayer();
+function scaleSelected(f){const l=getLayer(selected);if(!l)return;pushHistory();l.width=clamp(l.width*f,2,200);l.height=clamp(l.height*f,2,200);updateObjectInPlace(l)}
+$('smaller').onclick=()=>scaleSelected(.92);$('larger').onclick=()=>scaleSelected(1.08);
+function rotate(d){const l=getLayer(selected);if(!l)return;pushHistory();l.rotation+=d;updateObjectInPlace(l)}
+$('rotateLeft').onclick=()=>rotate(-15);$('rotateRight').onclick=()=>rotate(15);
+$('flipH').onclick=()=>{const l=getLayer(selected);if(!l)return;pushHistory();l.flip=!l.flip;updateObjectInPlace(l)};
+$('centerArt').onclick=()=>{const l=getLayer(selected);if(!l)return;pushHistory();l.x=50;l.y=50;updateObjectInPlace(l)};
+$('colors').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('colors').querySelectorAll('button').forEach(x=>x.classList.remove('active'));b.classList.add('active');color=b.dataset.color;if(inPreview())renderPreview();else renderPattern()});
+$('prevBtn').onclick=()=>{if(step>0)goTo(step-1)};
+$('nextBtn').onclick=()=>{if(step<5)goTo(step+1);else exportProject()};
+$('undoBtn').onclick=undo;
+
+/* exact centimeter input */
+function applyInputs(id){
+ const l=getLayer(selected);if(!l)return;
+ const v=parseFloat($(id).value);if(!isFinite(v)){updateMeasure();return}
+ const [pw,ph]=pieceCm(meta[active()].shape);
+ pushHistory();
+ let w=l.width/100*pw,h=l.height/100*ph;
+ if(id==='inW'&&v>0){if($('ratioLock').checked)h=h*v/w;w=v}
+ if(id==='inH'&&v>0){if($('ratioLock').checked)w=w*v/h;h=v}
+ if(id==='inW'||id==='inH'){l.width=clamp(w/pw*100,1,200);l.height=clamp(h/ph*100,1,200)}
+ if(id==='inTop')l.y=(v+h/2)/ph*100;
+ if(id==='inCx')l.x=50+v/pw*100;
+ updateObjectInPlace(l);
+}
+['inW','inH','inTop','inCx'].forEach(id=>$(id).addEventListener('change',()=>applyInputs(id)));
+
+/* reference object and final-view options */
+$('refSel').onchange=e=>{refKey=e.target.value;draw()};
+$('pvFront').onclick=()=>{pvView='front';draw()};$('pvBack').onclick=()=>{pvView='back';draw()};
+$('chkDims').onchange=e=>{showDims=e.target.checked;renderPreview()};
+
+function projectData(){
+ const c=CHART[sizeKey],result={project:'SILK hoodie design',workflow:'one pattern piece at a time',sequence:order,fit:'unisex',hoodieSize:sizeKey,sizeChartCm:c,hemRibCm:RIB,cuffCm:CUFF,cmPerPatternUnit:{x:kx(),yBody:kyB(),ySleeve:kyS()},garmentColor:color,pieces:{},panels:{}};
+ order.forEach(k=>{
+  const [pw,ph]=pieceCm(meta[k].shape);
+  result.pieces[k]={shape:meta[k].shape,patternBox:SHAPES[meta[k].shape].box,widthCm:+fmt(pw),heightCm:+fmt(ph)};
+  result.panels[k]=panels[k].layers.map(({id,name,src,x,y,width,height,rotation,flip,visible})=>({id,name,artworkDataUrl:src,position:{x,y},size:{width,height},sizeCm:{width:+fmt(width/100*pw),height:+fmt(height/100*ph)},fromTopCm:+fmt((y-height/2)/100*ph),fromCenterCm:+fmt((x-50)/100*pw),rotation,flip,visible}));
+ });
+ result.pocketAttachedAt=POCKET_AT;
+ return result;
+}
+function downloadProject(){const blob=new Blob([JSON.stringify(projectData(),null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='silk-hoodie-design-project.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function exportProject(){downloadProject();toast('Project exported. The 3D step comes next.')}
+$('saveBtn').onclick=()=>{downloadProject();toast('Design saved to your downloads')};
+function finish(){if(inPreview())exportProject();else goTo(5)}
+$('finishBtn').onclick=finish;$('finishTop').onclick=finish;
+$('dlPng').onclick=exportPng;$('dlJson').onclick=exportProject;
+
+/* ---------- welcome ---------- */
+function openWelcome(){$('welcome').classList.add('show');refreshIcons();$('welcomeTour').focus()}
+function closeWelcome(){$('welcome').classList.remove('show');try{localStorage.setItem('silk-welcome-seen','1')}catch(e){}}
+$('welcomeSkip').onclick=closeWelcome;
+$('welcomeTour').onclick=()=>{closeWelcome();startTour()};
+
+/* ---------- guided tips tour ---------- */
+const tourSteps=[
+ {el:'hint',icon:'lightbulb',title:'Your guide bar',text:'This bar always tells you the next thing to do. It updates as you work, so you never have to guess.'},
+ {el:'secUpload',icon:'image-plus',title:'Add your artwork',text:'Click Choose an image to pick a PNG, JPG or SVG from your computer. Transparent PNGs look best. You can add several images to the same piece.'},
+ {el:'stage',icon:'shirt',title:'The flat pattern piece',text:'This is the real sewing pattern piece at its real proportions, with its size in cm on the edges. Drag your artwork, use the white squares to resize and the round dot to rotate. Anything outside the fabric edge is faded and will be cut off.'},
+ {el:'secSize',icon:'ruler',title:'Unisex size chart',text:'Pick a size from XS to 3XL. One chart for everyone: chest, length and sleeve in cm. Every piece, design size and the final hoodie follow it. You can also draw an A4 sheet or a credit card at true scale.'},
+ {el:'secDesign',icon:'move-diagonal',title:'Exact design size in cm',text:'Select an artwork to see its width, height and distance from the top edge and center. Type a number to set it exactly, for example a 25 cm chest print placed 12 cm from the top.'},
+ {el:'secTools',icon:'mouse-pointer-2',title:'Select & move, or Pan view',text:'Select & move (shortcut V) lets you edit your artwork. Pan view (shortcut H) slides the whole piece around without touching the artwork.'},
+ {el:'secLayers',icon:'layers',title:'Your layers',text:'Every image on this piece is listed here. Click a name to select it, use the eye to hide or show it, and the bin to delete it. The newest image sits on top.'},
+ {el:'secPresets',icon:'map-pin',title:'Quick positions',text:'Select an artwork, then tap a spot such as Left chest or Center back to snap it there. You can still fine-tune it afterwards.'},
+ {el:'secAdjust',icon:'sliders-horizontal',title:'Adjust selected artwork',text:'Make it larger or smaller, rotate it in 15 degree steps, flip it, center it or delete it. Tick Keep proportions so resizing never stretches the image.'},
+ {el:'secColor',icon:'palette',title:'Garment color',text:'Preview your design on different fabric colors. This only changes the preview, not your artwork.'},
+ {el:'stepTabs',icon:'shirt',title:'Pieces and final model',text:'Front, back, both sleeves and the pocket each have their own tab. The last tab, Final model, shows the stitched hoodie with your designs and their sizes in cm.'},
+ {el:'navRow',icon:'arrow-right',title:'Previous and next',text:'Use these buttons to walk through the pieces in order. After the pocket, Next takes you to the stitched hoodie.'},
+ {el:'undoBtn',icon:'undo-2',title:'Undo',text:'Made a mistake? Undo reverses your last change. Ctrl+Z does the same thing.'},
+ {el:'saveBtn',icon:'save',title:'Save',text:'Downloads your design as a project file, including the size and every measurement in cm, so you never lose your work.'},
+ {el:'finishTop',icon:'layout-dashboard',title:'Preview final model',text:'When you are happy with the pieces, press this to see the stitched hoodie. There you can switch between front and back, download a PNG or export the project for the 3D step.'}
+];
+function startTour(){if(inPreview())goTo(0);tourIdx=0;['tourBlock','tourSpot','tourTip'].forEach(i=>$(i).style.display='block');showTour()}
+function endTour(){tourIdx=-1;['tourBlock','tourSpot','tourTip'].forEach(i=>$(i).style.display='none');try{localStorage.setItem('silk-tour-seen','1')}catch(e){}}
+function showTour(){
+ const s=tourSteps[tourIdx],el=$(s.el);if(!el)return endTour();
+ $('tipIcon').innerHTML=ic(s.icon);$('tipTitle').textContent=s.title;$('tipText').textContent=s.text;
+ $('tipCount').textContent=(tourIdx+1)+' of '+tourSteps.length;$('tipBar').style.width=((tourIdx+1)/tourSteps.length*100)+'%';
+ $('tipPrev').style.visibility=tourIdx===0?'hidden':'visible';
+ $('tipNext').innerHTML=tourIdx===tourSteps.length-1?`Done${ic('check')}`:`Next${ic('arrow-right')}`;
+ refreshIcons();
+ el.scrollIntoView({block:'center',inline:'nearest'});
+ requestAnimationFrame(()=>requestAnimationFrame(placeTour));
+}
+function placeTour(){
+ if(tourIdx<0)return;
+ const el=$(tourSteps[tourIdx].el);if(!el)return;
+ const r=el.getBoundingClientRect(),pad=8,gap=14,vw=innerWidth,vh=innerHeight;
+ const sp=$('tourSpot');sp.style.left=(r.left-pad)+'px';sp.style.top=(r.top-pad)+'px';sp.style.width=(r.width+pad*2)+'px';sp.style.height=(r.height+pad*2)+'px';
+ const tip=$('tourTip'),w=tip.offsetWidth,h=tip.offsetHeight;
+ const spaceR=vw-r.right-pad-gap-12,spaceL=r.left-pad-gap-12,spaceB=vh-r.bottom-pad-gap-12,spaceT=r.top-pad-gap-12;
+ let left,top;
+ if(r.height>vh*.6){left=r.left+r.width/2-w/2;top=r.top+24}
+ else if(vw>1050&&r.right<vw*.35&&spaceR>=w){left=r.right+pad+gap;top=r.top}
+ else if(vw>1050&&r.left>vw*.65&&spaceL>=w){left=r.left-pad-gap-w;top=r.top}
+ else if(spaceB>=h){left=r.left+r.width/2-w/2;top=r.bottom+pad+gap}
+ else if(spaceT>=h){left=r.left+r.width/2-w/2;top=r.top-pad-gap-h}
+ else{left=vw/2-w/2;top=vh-h-16}
+ tip.style.left=clamp(left,12,vw-w-12)+'px';tip.style.top=clamp(top,12,vh-h-12)+'px';
+}
+$('tipNext').onclick=()=>{if(tourIdx>=tourSteps.length-1)endTour();else{tourIdx++;showTour()}};
+$('tipPrev').onclick=()=>{if(tourIdx>0){tourIdx--;showTour()}};
+$('tipSkip').onclick=endTour;
+$('helpBtn').onclick=startTour;
+window.addEventListener('resize',placeTour);
+
+/* ---------- keyboard ---------- */
+window.addEventListener('keydown',e=>{
+ if(tourIdx>=0){
+  if(e.key==='Escape')endTour();
+  else if(e.key==='ArrowRight'||e.key==='Enter'){e.preventDefault();$('tipNext').click()}
+  else if(e.key==='ArrowLeft'){e.preventDefault();$('tipPrev').click()}
+  return;
+ }
+ if(e.key==='Escape'&&$('welcome').classList.contains('show'))return closeWelcome();
+ if(e.target.matches('input,textarea,select'))return;
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();return undo()}
+ if(e.ctrlKey||e.metaKey||e.altKey||inPreview())return;
+ const k=e.key.toLowerCase();
+ if(k==='v')return setTool('move');
+ if(k==='h')return setTool('hand');
+ const l=getLayer(selected);if(!l)return;
+ if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();return deleteLayer()}
+ const arrows={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+ if(arrows[e.key]){e.preventDefault();pushHistory();l.x=clamp(l.x+arrows[e.key][0],-20,120);l.y=clamp(l.y+arrows[e.key][1],-20,120);updateObjectInPlace(l)}
+});
+
+draw();
+try{if(!localStorage.getItem('silk-welcome-seen'))openWelcome()}catch(e){openWelcome()}
+})();
+</script>
+</body>
+</html>

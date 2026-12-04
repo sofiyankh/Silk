@@ -1,13 +1,20 @@
 import React from "react";
 import { db } from "@/lib/db";
 import { DiscountsManager } from "./discounts-manager";
+import { AdminDbError } from "@/components/AdminDbError";
 
 export const revalidate = 0;
 
 export default async function AdminDiscountsPage() {
-  const discounts = await db.discount.findMany({
-    orderBy: { startsAt: "desc" },
-  });
+  let discounts: any[] = [];
+  try {
+    discounts = await db.discount.findMany({
+      orderBy: { startsAt: "desc" },
+    });
+  } catch (err: any) {
+    console.error("[Admin] DB unavailable:", err?.message || err);
+    return <AdminDbError />;
+  }
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">

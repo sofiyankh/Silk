@@ -6,6 +6,7 @@ import { getOptimizedSrc } from "@/lib/image-variants";
 import { Heart, ChevronDown, ChevronUp, Check, ShieldCheck, Truck, RotateCcw } from "@/components/icons";
 import { formatPrice } from "@/lib/money";
 import { useCart } from "@/lib/cart-context";
+import { useLang } from "@/lib/i18n";
 import gsap from "gsap";
 
 interface ProductInteractiveProps {
@@ -14,10 +15,11 @@ interface ProductInteractiveProps {
 
 export function ProductInteractive({ product }: ProductInteractiveProps) {
   const { addItem } = useCart();
+  const { t } = useLang();
   const images: string[] = product.images.map((img: any) => img.url);
   // Turntable order: front → sleeves & shoulders → back
   const spinFrames: string[] = images.length >= 3 ? [images[0], images[2], images[1]] : images;
-  const spinLabels = ["Front", "Sleeves & Shoulders", "Back"];
+  const spinLabels = [t("Front"), t("Sleeves & Shoulders"), t("Back")];
 
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [spinMode, setSpinMode] = useState(false);
@@ -136,7 +138,7 @@ export function ProductInteractive({ product }: ProductInteractiveProps) {
           />
           {product.compareAtMillimes && (
             <span className="absolute top-4 left-4 bg-silk-black text-white text-[10px] uppercase font-semibold px-2.5 py-1 tracking-wider z-10 shadow-sm">
-              20% OFF
+              {t("20% OFF")}
             </span>
           )}
           {spinFrames.length >= 3 && (
@@ -145,7 +147,7 @@ export function ProductInteractive({ product }: ProductInteractiveProps) {
               onClick={() => { setSpinMode((on) => !on); setSpinIndex(0); }}
               className={`absolute top-4 right-4 z-10 border px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors ${spinMode ? "bg-silk-black text-white border-silk-black" : "bg-white/90 text-silk-black border-silk-border hover:border-silk-black"}`}
             >
-              {spinMode ? "Exit 360°" : "360° View"}
+              {spinMode ? t("Exit 360°") : t("360° View")}
             </button>
           )}
           {spinMode && (
@@ -164,7 +166,7 @@ export function ProductInteractive({ product }: ProductInteractiveProps) {
       <div className="lg:col-span-5 flex flex-col space-y-6">
         <div>
           <span className="text-[10px] uppercase tracking-[0.25em] text-silk-grey font-semibold">
-            Silk Archive Collection
+            {t("Silk Archive Collection")}
           </span>
           <h1 className="text-2xl sm:text-3xl font-bold uppercase tracking-tight text-silk-black mt-1">
             {product.nameEn}
@@ -181,7 +183,7 @@ export function ProductInteractive({ product }: ProductInteractiveProps) {
               </span>
             )}
             <span className="text-[11px] text-green-700 font-medium bg-green-50 px-2 py-0.5 border border-green-200">
-              In Stock (COD Available)
+              {t("In Stock (COD Available)")}
             </span>
           </div>
         </div>
@@ -194,8 +196,8 @@ export function ProductInteractive({ product }: ProductInteractiveProps) {
         {/* Color representation */}
         <div className="space-y-2 pt-2 border-t border-silk-border">
           <div className="flex justify-between text-xs">
-            <span className="uppercase tracking-widest font-semibold text-silk-black">Color</span>
-            <span className="text-silk-grey">{currentVariant?.color || "Original"}</span>
+            <span className="uppercase tracking-widest font-semibold text-silk-black">{t("Color")}</span>
+            <span className="text-silk-grey">{t(currentVariant?.color || "Original")}</span>
           </div>
           <div className="flex items-center gap-2">
             <div
@@ -208,9 +210,9 @@ export function ProductInteractive({ product }: ProductInteractiveProps) {
         {/* Size Selection */}
         <div className="space-y-2 pt-2 border-t border-silk-border">
           <div className="flex justify-between text-xs">
-            <span className="uppercase tracking-widest font-semibold text-silk-black">Select Size</span>
+            <span className="uppercase tracking-widest font-semibold text-silk-black">{t("Select Size")}</span>
             <span className="text-silk-grey underline cursor-pointer hover:text-black">
-              Size Guide
+              {t("Size Guide")}
             </span>
           </div>
           <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
@@ -265,14 +267,14 @@ export function ProductInteractive({ product }: ProductInteractiveProps) {
               onClick={handleAddToCart}
               className="tactile-button min-w-[140px] flex-1 bg-silk-black text-white text-xs font-bold uppercase tracking-[0.2em] py-3.5 sm:py-4 px-4 sm:px-6 hover:bg-silk-charcoal transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
             >
-              <span>Add to Cart</span>
+              <span>{t("Add to Cart")}</span>
             </button>
 
             {/* Wishlist toggle */}
             <button
               onClick={() => setIsWished(!isWished)}
               className="tactile-button p-3 sm:p-4 border border-silk-border bg-white hover:border-silk-black transition text-silk-charcoal cursor-pointer flex-shrink-0"
-              aria-label="Wishlist"
+              aria-label={t("Wishlist")}
             >
               <Heart
                 size={18}
@@ -284,7 +286,7 @@ export function ProductInteractive({ product }: ProductInteractiveProps) {
           {addedNotice && (
             <div className="flex items-center gap-2 p-3 bg-green-50 border border-green-200 text-green-800 text-xs animate-in fade-in duration-300">
               <Check size={16} />
-              <span>Added to your bag! Check your drawer or proceed to checkout.</span>
+              <span>{t("Added to your bag! Check your drawer or proceed to checkout.")}</span>
             </div>
           )}
         </div>
@@ -293,15 +295,15 @@ export function ProductInteractive({ product }: ProductInteractiveProps) {
         <div className="space-y-2 pt-2 text-[11px] text-silk-grey border-t border-silk-border/60">
           <div className="flex items-center gap-2">
             <Truck size={14} className="text-silk-black" />
-            <span>Paiement à la livraison (COD) partout en Tunisie</span>
+            <span>{t("Paiement à la livraison (COD) partout en Tunisie")}</span>
           </div>
           <div className="flex items-center gap-2">
             <RotateCcw size={14} className="text-silk-black" />
-            <span>Échange gratuit de taille sous 7 jours</span>
+            <span>{t("Échange gratuit de taille sous 7 jours")}</span>
           </div>
           <div className="flex items-center gap-2">
             <ShieldCheck size={14} className="text-silk-black" />
-            <span>Coton lourd 450GSM haute durabilité</span>
+            <span>{t("Coton lourd 450GSM haute durabilité")}</span>
           </div>
         </div>
 
@@ -313,16 +315,16 @@ export function ProductInteractive({ product }: ProductInteractiveProps) {
               onClick={() => toggleSection("details")}
               className="w-full py-3 flex justify-between items-center text-xs uppercase font-bold tracking-widest text-silk-black text-left"
             >
-              <span>Product Details</span>
+              <span>{t("Product Details")}</span>
               {openSection === "details" ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
             </button>
             {openSection === "details" && (
               <div className="pb-4 text-xs text-silk-grey space-y-1.5 leading-relaxed animate-in fade-in duration-200">
-                <p>• 450GSM custom heavy terry organic fleece.</p>
-                <p>• Intricate front, sleeve and back botanical print and needle embroidery.</p>
-                <p>• Double-layered hood with metallic aglets on heavy drawcords.</p>
-                <p>• Kangaroo pocket with reinforced bar-tack stitching.</p>
-                <p>• Designed in Tunis, crafted with meticulous quality control.</p>
+                <p>{t("• 450GSM custom heavy terry organic fleece.")}</p>
+                <p>{t("• Intricate front, sleeve and back botanical print and needle embroidery.")}</p>
+                <p>{t("• Double-layered hood with metallic aglets on heavy drawcords.")}</p>
+                <p>{t("• Kangaroo pocket with reinforced bar-tack stitching.")}</p>
+                <p>{t("• Designed in Tunis, crafted with meticulous quality control.")}</p>
               </div>
             )}
           </div>
@@ -333,16 +335,16 @@ export function ProductInteractive({ product }: ProductInteractiveProps) {
               onClick={() => toggleSection("size-fit")}
               className="w-full py-3 flex justify-between items-center text-xs uppercase font-bold tracking-widest text-silk-black text-left"
             >
-              <span>Size & Fit</span>
+              <span>{t("Size & Fit")}</span>
               {openSection === "size-fit" ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
             </button>
             {openSection === "size-fit" && (
               <div className="pb-4 text-xs text-silk-grey space-y-1.5 leading-relaxed animate-in fade-in duration-200">
-                <p>• Signature relaxed streetwear oversized fit.</p>
-                <p>• Dropped shoulders and slightly cropped body length.</p>
-                <p>• Male model is 184cm (6 ft) wearing size L.</p>
-                <p>• Female model is 170cm (5 ft 7 in) wearing size M.</p>
-                <p>• Take your regular size for an oversized look, or size down for standard fit.</p>
+                <p>{t("• Signature relaxed streetwear oversized fit.")}</p>
+                <p>{t("• Dropped shoulders and slightly cropped body length.")}</p>
+                <p>{t("• Male model is 184cm (6 ft) wearing size L.")}</p>
+                <p>{t("• Female model is 170cm (5 ft 7 in) wearing size M.")}</p>
+                <p>{t("• Take your regular size for an oversized look, or size down for standard fit.")}</p>
               </div>
             )}
           </div>
@@ -353,15 +355,15 @@ export function ProductInteractive({ product }: ProductInteractiveProps) {
               onClick={() => toggleSection("shipping")}
               className="w-full py-3 flex justify-between items-center text-xs uppercase font-bold tracking-widest text-silk-black text-left"
             >
-              <span>Shipping & Returns</span>
+              <span>{t("Shipping & Returns")}</span>
               {openSection === "shipping" ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
             </button>
             {openSection === "shipping" && (
               <div className="pb-4 text-xs text-silk-grey space-y-1.5 leading-relaxed animate-in fade-in duration-200">
-                <p>• <strong>Paiement à la livraison :</strong> payez en espèces à la réception de votre colis.</p>
-                <p>• Delivery across Tunisia takes 24 to 48 business hours.</p>
-                <p>• Flat rate 7.000 TND delivery across Tunisia.</p>
-                <p>• You may open the parcel in front of the courier before acceptance.</p>
+                <p>• <strong>{t("Paiement à la livraison :")}</strong> {t("payez en espèces à la réception de votre colis.")}</p>
+                <p>{t("• Delivery across Tunisia takes 24 to 48 business hours.")}</p>
+                <p>{t("• Flat rate 7.000 TND delivery across Tunisia.")}</p>
+                <p>{t("• You may open the parcel in front of the courier before acceptance.")}</p>
               </div>
             )}
           </div>

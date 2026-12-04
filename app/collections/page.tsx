@@ -5,6 +5,7 @@ import { ArrowRight } from "@/components/icons";
 import { db } from "@/lib/db";
 import { withRetry } from "@/lib/with-retry";
 import { SilkRailShowcase } from "@/components/SilkRailShowcase";
+import { Trans } from "@/lib/i18n";
 import { getOptimizedSrc } from "@/lib/image-variants";
 
 export const revalidate = 60;
@@ -65,7 +66,7 @@ export default async function CollectionsPage() {
             href="#capsules"
             className="inline-flex items-center gap-2 bg-silk-black text-white hover:bg-black px-6 py-3 text-xs uppercase tracking-[0.2em] font-semibold transition-all hover:scale-[1.02] active:scale-[0.98]"
           >
-            <span>Explore Capsules Below</span>
+            <span><Trans>Explore Capsules Below</Trans></span>
             <ArrowRight size={14} />
           </a>
         }
@@ -76,15 +77,17 @@ export default async function CollectionsPage() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-silk-border">
           <div>
             <span className="text-[11px] uppercase tracking-[0.25em] text-silk-grey font-semibold">
-              Curated Capsules
+              <Trans>Curated Capsules</Trans>
             </span>
             <h2 className="text-2xl sm:text-3xl font-bold uppercase tracking-tight text-silk-black mt-1">
-              Seasonal Archive Series
+              <Trans>Seasonal Archive Series</Trans>
             </h2>
           </div>
           <p className="text-xs sm:text-sm text-silk-grey max-w-md">
-            Each capsule explores an exclusive dialogue between delicate botanical needlework and
-            heavyweight 450GSM relaxed street cuts.
+            <Trans>
+              Each capsule explores an exclusive dialogue between delicate botanical needlework and
+              heavyweight 450GSM relaxed street cuts.
+            </Trans>
           </p>
         </div>
 
@@ -108,14 +111,14 @@ export default async function CollectionsPage() {
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
                 <div className="absolute bottom-6 left-6 right-6 text-white space-y-1">
                   <span className="text-[10px] uppercase tracking-[0.25em] text-white/70 block">
-                    Capsule Series
+                    <Trans>Capsule Series</Trans>
                   </span>
                   <h3 className="text-xl font-bold uppercase tracking-wide">
-                    {col.title}
+                    <Trans>{col.title}</Trans>
                   </h3>
-                  <p className="text-xs text-white/80 line-clamp-2">{col.subtitle}</p>
+                  <p className="text-xs text-white/80 line-clamp-2"><Trans>{col.subtitle}</Trans></p>
                   <div className="pt-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-white group-hover:translate-x-1 transition-transform">
-                    <span>Explore Capsule</span>
+                    <span><Trans>Explore Capsule</Trans></span>
                     <ArrowRight size={14} />
                   </div>
                 </div>

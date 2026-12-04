@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import ClothingRailHero, { RailGarment } from "./ClothingRailHero";
 import { ArrowRight } from "@/components/icons";
+import { useLang } from "@/lib/i18n";
 import { getOptimizedSrc } from "@/lib/image-variants";
 
 const SILK_RAIL_ITEMS: RailGarment[] = [
@@ -175,6 +176,7 @@ export function SilkRailShowcase({
   products,
   action,
 }: SilkRailShowcaseProps) {
+  const { t } = useLang();
   const [activeIdx, setActiveIdx] = React.useState<number | null>(0);
   const displayItems = React.useMemo(() => {
     if (products) {
@@ -219,9 +221,9 @@ export function SilkRailShowcase({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <ClothingRailHero
           items={displayItems}
-          eyebrow={eyebrow}
-          heading={heading}
-          caption={caption}
+          eyebrow={t(eyebrow)}
+          heading={t(heading)}
+          caption={t(caption)}
           hanger="matte"
           autoplay={true}
           interval={3400}
@@ -232,7 +234,7 @@ export function SilkRailShowcase({
                 href="/shop"
                 className="inline-flex items-center gap-2 bg-silk-black text-white hover:bg-black px-6 py-3 text-xs uppercase tracking-[0.2em] font-semibold transition-all hover:scale-[1.02] active:scale-[0.98]"
               >
-                <span>Explore Entire Catalog</span>
+                <span>{t("Explore Entire Catalog")}</span>
                 <ArrowRight size={14} />
               </Link>
             )

@@ -20,6 +20,11 @@ Official e-commerce storefront and admin platform for **SILK**, a Tunisian stree
    npm run dev
    ```
 
+## Deployment
+
+- `DATABASE_URL` on Netlify/Supabase should use the pooler (port 6543) with `?pgbouncer=true&connection_limit=1`.
+- `DIRECT_URL` (port 5432) is only for migrations.
+
 ## Author
 - GitHub: [@sofiyankh](https://github.com/sofiyankh)
 - Portfolio: [sofiyankh.github.io/SofieneKh](https://sofiyankh.github.io/SofieneKh/)

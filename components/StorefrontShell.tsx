@@ -4,6 +4,7 @@ import React from "react";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { CartProvider } from "@/lib/cart-context";
+import { LanguageProvider, useLang } from "@/lib/i18n";
 import { AnnouncementBar } from "@/components/AnnouncementBar";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -14,9 +15,27 @@ const CartDrawer = dynamic(
   { ssr: false }
 );
 
+function StorefrontInner({ children, isStudio }: { children: React.ReactNode; isStudio: boolean }) {
+  const { lang } = useLang();
+  return (
+    <div
+      data-lang={lang}
+      dir={lang === "tn" ? "rtl" : "ltr"}
+      className="min-h-screen flex flex-col bg-silk-bg text-silk-black antialiased"
+    >
+      {!isStudio && <AnnouncementBar />}
+      <Navbar />
+      <main className="flex-1">{children}</main>
+      {!isStudio && <Footer />}
+      <CartDrawer />
+    </div>
+  );
+}
+
 export function StorefrontShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isAdmin = pathname.startsWith("/admin");
+  const isStudio = pathname.startsWith("/studio");
 
   // For Admin views: render pure admin shell with NO storefront navbar, announcement bar, or footer!
   if (isAdmin) {
@@ -27,18 +46,14 @@ export function StorefrontShell({ children }: { children: React.ReactNode }) {
     );
   }
 
-  // For Customer Storefront: render standard e-commerce shell
+  // For Customer Storefront: render standard e-commerce shell (omit Footer on /studio)
   return (
     <SmoothScroll>
-      <CartProvider>
-        <div className="min-h-screen flex flex-col bg-silk-bg text-silk-black antialiased">
-          <AnnouncementBar />
-          <Navbar />
-          <main className="flex-1">{children}</main>
-          <Footer />
-          <CartDrawer />
-        </div>
-      </CartProvider>
+      <LanguageProvider>
+        <CartProvider>
+          <StorefrontInner isStudio={isStudio}>{children}</StorefrontInner>
+        </CartProvider>
+      </LanguageProvider>
     </SmoothScroll>
   );
 }

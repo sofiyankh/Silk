@@ -125,3 +125,20 @@ body {
     height: 0 !important;
     overflow: hidden !important;
 }
+
+/* Tunisian Darja mode: Arabic-first typography */
+[data-lang="tn"] {
+  font-family: "Segoe UI", "Noto Sans Arabic", "Noto Kufi Arabic", Tahoma, Arial, sans-serif;
+}
+
+/* Prevent Tailwind letter-spacing utilities from breaking Arabic ligatures */
+[data-lang="tn"] * {
+  letter-spacing: 0 !important;
+}
+
+/* Mixed Arabic + Latin runs (e.g. "موديل 3D") follow the RTL base direction,
+   so numbers and Latin tokens read right-to-left inside the phrase. */
+[data-lang="tn"] bdi,
+[data-lang="tn"] .ltr-token {
+  unicode-bidi: isolate;
+}

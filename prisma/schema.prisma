@@ -182,16 +182,17 @@ model Order {
 }
 
 model OrderItem {
-  id           String  @id @default(cuid())
-  orderId      String
-  variantId    String
-  productName  String
-  size         String
-  color        String
-  quantity     Int
-  unitMillimes Int
-  order        Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  variant      Variant @relation(fields: [variantId], references: [id])
+  id               String  @id @default(cuid())
+  orderId          String
+  variantId        String
+  productName      String
+  size             String
+  color            String
+  quantity         Int
+  unitMillimes     Int
+  customDesignJson String?
+  order            Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variant          Variant @relation(fields: [variantId], references: [id])
 }
 
 model OrderStatusEvent {
