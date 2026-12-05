@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { createPortal } from "react-dom";
+import { useLang } from "@/lib/i18n";
 import { getOptimizedSrc } from "@/lib/image-variants";
 
 export type GarmentKind = "tee" | "knit" | "hoodie" | "shirt" | "jacket" | "coat";
@@ -557,6 +558,16 @@ export function ClothingRailHero({
   className,
   ...rest
 }: ClothingRailHeroProps) {
+  const { t } = useLang();
+  const uiLabels = React.useMemo(
+    () => ({
+      front: t(labels.front),
+      back: t(labels.back),
+      close: t(labels.close),
+      show: t(labels.show),
+    }),
+    [labels, t]
+  );
   const uid = React.useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const count = items.length;
   const stageRef = React.useRef(null as HTMLDivElement | null);
@@ -961,7 +972,7 @@ export function ClothingRailHero({
         ref={stageRef}
         data-stage
         role="group"
-        aria-label={heading ?? "Clothing rail"}
+        aria-label={heading ?? t("Clothing rail")}
         className="relative mt-5 w-full touch-pan-y select-none"
         style={{ height: Math.round(railY + h * bottom + h * 0.05 + 12), overflow: "hidden" }}
         onPointerMove={onPointerMove}
@@ -1045,9 +1056,9 @@ export function ClothingRailHero({
       </div>
 
       {size.carousel && count > 1 && (
-        <div className="relative z-10 mt-1 flex justify-center gap-1.5" role="group" aria-label={labels.show}>
+        <div className="relative z-10 mt-1 flex justify-center gap-1.5" role="group" aria-label={uiLabels.show}>
           {items.map((item, i) => (
-            <button key={item.id} type="button" aria-label={`${labels.show} ${item.name}`} aria-current={carouselIndex === i} onClick={() => { stop(); choose(i); }} className={`h-1.5 rounded-full outline-none transition-[width,background-color] duration-300 focus-visible:ring-2 focus-visible:ring-ring ${carouselIndex === i ? "w-6 bg-foreground" : "w-1.5 bg-foreground/25 hover:bg-foreground/45"}`} />
+            <button key={item.id} type="button" aria-label={`${uiLabels.show} ${item.name}`} aria-current={carouselIndex === i} onClick={() => { stop(); choose(i); }} className={`h-1.5 rounded-full outline-none transition-[width,background-color] duration-300 focus-visible:ring-2 focus-visible:ring-ring ${carouselIndex === i ? "w-6 bg-foreground" : "w-1.5 bg-foreground/25 hover:bg-foreground/45"}`} />
           ))}
         </div>
       )}
@@ -1066,7 +1077,9 @@ export function ClothingRailHero({
           <div className="flex items-center justify-center gap-2 mb-2">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-muted/60 text-[10px] font-mono tracking-[0.2em] uppercase text-muted-foreground group-hover/card:text-foreground transition-colors duration-300">
               <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              {current ? `Capsule Piece ${String((active ?? 0) + 1).padStart(2, "0")} / ${String(count).padStart(2, "0")}` : "SILK ARCHIVE"}
+              {current
+                ? `${t("Capsule Piece")} ${String((active ?? 0) + 1).padStart(2, "0")} / ${String(count).padStart(2, "0")}`
+                : t("SILK ARCHIVE")}
             </span>
             {current?.tag && (
               <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-foreground text-background text-[10px] font-semibold tracking-wider">
@@ -1105,7 +1118,7 @@ export function ClothingRailHero({
                   className="rounded-full border border-border bg-muted/40 px-3 py-1 text-[11px] font-medium text-muted-foreground transition-all duration-300 group-hover/card:border-foreground/30 hover:!border-foreground hover:!bg-foreground hover:!text-background hover:!scale-105 cursor-default select-none"
                   style={{ transitionDelay: `${dIdx * 35}ms` }}
                 >
-                  {detail}
+                  {t(detail)}
                 </span>
               ))}
             </div>
@@ -1113,13 +1126,13 @@ export function ClothingRailHero({
 
           {/* Micro Interaction Hint */}
           <div className="mt-4 pt-3 border-t border-border/60 flex items-center justify-between text-[11px] text-muted-foreground group-hover/card:text-foreground transition-colors duration-300 px-1">
-            <span className="font-mono text-[10px] tracking-widest uppercase">3D Physics Simulation</span>
+            <span className="font-mono text-[10px] tracking-widest uppercase">{t("3D Physics Simulation")}</span>
             <button
               type="button"
               onClick={() => { if (active !== null) open(active); }}
               className="inline-flex items-center gap-1.5 font-semibold uppercase tracking-wider text-foreground hover:underline group-hover/card:translate-x-0.5 transition-transform"
             >
-              <span>Click piece to inspect in 3D</span>
+              <span>{t("Click piece to inspect in 3D")}</span>
               <span aria-hidden="true" className="group-hover/card:translate-x-1 transition-transform">→</span>
             </button>
           </div>
@@ -1135,7 +1148,7 @@ export function ClothingRailHero({
           index={openIndex}
           total={count}
           hanger={hanger}
-          labels={labels}
+          labels={uiLabels}
           reduced={reduced}
           source={() => turns.current[openIndex]?.getBoundingClientRect() ?? null}
           onLift={(lift) => setLifted(lift ? openIndex : null)}
@@ -1158,6 +1171,7 @@ function Detail({ uid, item, index, total, hanger, labels, reduced, source, onLi
   onLift: (lifted: boolean) => void;
   onClose: () => void;
 }) {
+  const { t } = useLang();
   const dialogRef = React.useRef(null as HTMLDivElement | null);
   const figureRef = React.useRef(null as HTMLDivElement | null);
   const spinRef = React.useRef(null as HTMLDivElement | null);
@@ -1304,7 +1318,7 @@ function Detail({ uid, item, index, total, hanger, labels, reduced, source, onLi
           {item.description && <p className="text-sm leading-relaxed text-muted-foreground">{item.description}</p>}
           {item.details && item.details.length > 0 && (
             <ul className="flex flex-wrap justify-center gap-2 md:justify-start">
-              {item.details.map((detail) => <li key={detail} className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">{detail}</li>)}
+              {item.details.map((detail) => <li key={detail} className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">{t(detail)}</li>)}
             </ul>
           )}
           <div role="group" aria-label={`${labels.front} / ${labels.back}`} className="mt-2 inline-flex justify-center gap-6 md:justify-start">
@@ -1328,8 +1342,8 @@ function Detail({ uid, item, index, total, hanger, labels, reduced, source, onLi
                   className="w-12 h-14 object-cover rounded border border-silk-border"
                 />
                 <div className="text-left min-w-0">
-                  <span className="text-[10px] uppercase font-bold tracking-wider text-silk-black block truncate">Photoshoot Model</span>
-                  <span className="text-[11px] text-silk-grey block truncate">450 GSM Heavyweight Fleece Edition</span>
+                  <span className="text-[10px] uppercase font-bold tracking-wider text-silk-black block truncate">{t("Photoshoot Model")}</span>
+                  <span className="text-[11px] text-silk-grey block truncate">{t("450 GSM Heavyweight Fleece Edition")}</span>
                 </div>
               </div>
             )}
@@ -1347,8 +1361,8 @@ function Detail({ uid, item, index, total, hanger, labels, reduced, source, onLi
                   />
                 </div>
                 <div className="text-left min-w-0">
-                  <span className="text-[11px] uppercase font-bold tracking-wider text-silk-black block truncate">Archival DTF & Needlework</span>
-                  <span className="text-xs text-silk-grey block truncate">Original Botanical Master Artwork</span>
+                  <span className="text-[11px] uppercase font-bold tracking-wider text-silk-black block truncate">{t("Archival DTF & Needlework")}</span>
+                  <span className="text-xs text-silk-grey block truncate">{t("Original Botanical Master Artwork")}</span>
                 </div>
               </div>
             )}
@@ -1359,7 +1373,7 @@ function Detail({ uid, item, index, total, hanger, labels, reduced, source, onLi
                 href={item.href}
                 className="inline-flex items-center justify-center gap-2 bg-[#151515] text-[#F8F7F4] hover:bg-black px-6 py-2.5 text-xs uppercase tracking-[0.18em] font-semibold transition-all hover:scale-[1.02] active:scale-[0.98]"
               >
-                <span>View Silhouette & Order</span>
+                <span>{t("View Silhouette & Order")}</span>
                 <span aria-hidden="true">→</span>
               </a>
             </div>

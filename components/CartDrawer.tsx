@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { X, Plus, Minus, ShoppingBag, ArrowRight } from "@/components/icons";
 import { useCart } from "@/lib/cart-context";
+import { useLang } from "@/lib/i18n";
 import { formatPrice } from "@/lib/money";
 import { getOptimizedSrc } from "@/lib/image-variants";
 import gsap from "gsap";
@@ -19,6 +20,7 @@ export function CartDrawer() {
     subtotalMillimes,
     itemCount,
   } = useCart();
+  const { t } = useLang();
 
   const backdropRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -79,7 +81,7 @@ export function CartDrawer() {
             <div className="flex items-center gap-2">
               <ShoppingBag size={18} />
               <h2 className="text-sm font-semibold tracking-widest uppercase">
-                Your Bag ({itemCount})
+                {t("Your Bag")} ({itemCount})
               </h2>
             </div>
             <button
@@ -94,13 +96,13 @@ export function CartDrawer() {
           <div className="flex-1 overflow-y-auto p-6 space-y-6">
             {items.length === 0 ? (
               <div className="text-center py-20 space-y-4">
-                <p className="text-silk-grey text-sm">Your shopping bag is empty.</p>
+                <p className="text-silk-grey text-sm">{t("Your shopping bag is empty.")}</p>
                 <Link
                   href="/shop"
                   onClick={handleClose}
                   className="inline-block text-xs uppercase font-medium tracking-widest border-b border-silk-black pb-1 hover:opacity-70"
                 >
-                  Discover Collections
+                  {t("Discover Collections")}
                 </Link>
               </div>
             ) : (
@@ -129,7 +131,7 @@ export function CartDrawer() {
                         </button>
                       </div>
                       <p className="text-[11px] text-silk-grey mt-0.5">
-                        {item.color} • Size {item.size}
+                        {t(item.color)} • {t("Size")} {item.size}
                       </p>
                     </div>
 
@@ -166,13 +168,13 @@ export function CartDrawer() {
           {items.length > 0 && (
             <div className="p-6 border-t border-silk-border bg-white space-y-4">
               <div className="flex justify-between items-center text-sm">
-                <span className="text-silk-grey uppercase tracking-wider text-xs">Subtotal</span>
+                <span className="text-silk-grey uppercase tracking-wider text-xs">{t("Subtotal")}</span>
                 <span className="font-semibold text-base text-silk-black font-mono">
                   {formatPrice(subtotalMillimes)}
                 </span>
               </div>
               <p className="text-[11px] text-silk-grey">
-                Taxes included. Cash on Delivery (COD) calculated at checkout.
+                {t("Taxes included. Cash on Delivery (COD) calculated at checkout.")}
               </p>
               <div className="space-y-2">
                 <Link
@@ -180,7 +182,7 @@ export function CartDrawer() {
                   onClick={handleClose}
                   className="tactile-button w-full bg-silk-black text-white text-xs font-medium uppercase tracking-widest py-3.5 px-4 flex items-center justify-center gap-2 hover:bg-silk-charcoal transition"
                 >
-                  <span>Proceed to Checkout</span>
+                  <span>{t("Proceed to Checkout")}</span>
                   <ArrowRight size={14} />
                 </Link>
                 <Link
@@ -188,7 +190,7 @@ export function CartDrawer() {
                   onClick={handleClose}
                   className="w-full block text-center text-xs text-silk-charcoal uppercase tracking-widest py-2 hover:underline"
                 >
-                  View Full Cart
+                  {t("View Full Cart")}
                 </Link>
               </div>
             </div>

@@ -50,7 +50,10 @@ function doPost(e) {
         "Total (TND)",
         "Payment Method",
         "Order Status",
-        "Customer Notes"
+        "Customer Notes",
+        "Custom Design Summary",
+        "Custom Design JSON",
+        "DB Status"
       ];
       sheet.appendRow(headers);
       
@@ -64,6 +67,26 @@ function doPost(e) {
     
     // Parse order data from request
     var data = JSON.parse(e.postData.contents);
+
+    if (data.action === "updateDbStatus" && data.orderNumber) {
+      var lastRow = sheet.getLastRow();
+      if (lastRow >= 2) {
+        var headersRow = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+        var dbCol = headersRow.indexOf("DB Status") + 1;
+        if (dbCol === 0) {
+          dbCol = sheet.getLastColumn() + 1;
+          sheet.getRange(1, dbCol).setValue("DB Status");
+        }
+        var orderNums = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+        for (var i = orderNums.length - 1; i >= 0; i--) {
+          if (String(orderNums[i][0]) === String(data.orderNumber)) {
+            var val = data.dbError ? data.dbStatus + ": " + data.dbError : data.dbStatus;
+            sheet.getRange(i + 2, dbCol).setValue(val);
+            return ContentService.createTextOutput(JSON.stringify({ status: "updated", orderNumber: data.orderNumber })).setMimeType(ContentService.MimeType.JSON);
+          }
+        }
+      }
+    }
     
     var row = [
       data.orderNumber || "",
@@ -84,7 +107,10 @@ function doPost(e) {
       data.totalTND || "0.000",
       data.paymentMethod || "COD (Paiement à la livraison)",
       data.status || "PENDING",
-      data.notes || ""
+      data.notes || "",
+      data.customDesignSummary || "",
+      data.customDesignJson || "",
+      data.dbStatus || "PENDING_DB_SAVE"
     ];
     
     sheet.appendRow(row);

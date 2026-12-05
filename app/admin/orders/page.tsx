@@ -1,17 +1,33 @@
 import React from "react";
 import { db } from "@/lib/db";
 import { OrdersTable } from "./orders-table";
+import { AdminDbError } from "@/components/AdminDbError";
 
 export const revalidate = 0;
 
 export default async function AdminOrdersPage() {
-  const orders = await db.order.findMany({
-    include: {
-      items: true,
-      statusHistory: { orderBy: { createdAt: "desc" } },
-    },
-    orderBy: { createdAt: "desc" },
-  });
+  let orders: any[] = [];
+  try {
+    orders = await db.order.findMany({
+      include: {
+        items: {
+          select: {
+            id: true,
+            productName: true,
+            size: true,
+            color: true,
+            quantity: true,
+            unitMillimes: true,
+          },
+        },
+        statusHistory: { orderBy: { createdAt: "desc" } },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+  } catch (err: any) {
+    console.error("[Admin] DB unavailable:", err?.message || err);
+    return <AdminDbError />;
+  }
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">

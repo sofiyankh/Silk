@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, ShoppingBag, ShieldCheck } from "@/components/icons";
+import { useLang } from "@/lib/i18n";
 
 /**
  * =============================================================================
@@ -14,6 +15,7 @@ import { ArrowRight, ShoppingBag, ShieldCheck } from "@/components/icons";
  */
 
 export default function LoginPage() {
+  const { t } = useLang();
   return (
     <div className="pb-24 pt-16">
       <div className="max-w-md mx-auto px-4 space-y-8 text-center">
@@ -29,14 +31,15 @@ export default function LoginPage() {
         <div className="space-y-3">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-silk-cream border border-silk-border rounded-full text-[10px] uppercase font-bold tracking-widest text-silk-black">
             <ShieldCheck size={12} />
-            <span>Frictionless Guest Checkout</span>
+            <span>{t("Frictionless Guest Checkout")}</span>
           </div>
           <h1 className="text-2xl font-bold uppercase tracking-tight text-silk-black">
-            Guest Orders Only
+            {t("Guest Orders Only")}
           </h1>
           <p className="text-xs text-silk-grey leading-relaxed max-w-sm mx-auto">
-            Silk does not require customer accounts or passwords. Simply add items to your cart
-            and proceed directly to checkout. Your orders are confirmed via SMS/WhatsApp.
+            {t(
+              "Silk does not require customer accounts or passwords. Simply add items to your cart and proceed directly to checkout. Your orders are confirmed via SMS/WhatsApp."
+            )}
           </p>
         </div>
 
@@ -46,14 +49,14 @@ export default function LoginPage() {
             className="w-full bg-silk-black text-white text-xs font-semibold uppercase tracking-widest py-3.5 px-6 flex items-center justify-center gap-2 hover:bg-silk-charcoal transition shadow-md"
           >
             <ShoppingBag size={14} />
-            <span>Go to Shop / Catalog</span>
+            <span>{t("Go to Shop / Catalog")}</span>
             <ArrowRight size={14} />
           </Link>
 
           <p className="text-[11px] text-center text-silk-grey pt-2">
-            Need help with a previous order? Contact us on{" "}
+            {t("Need help with a previous order? Contact us on")}{" "}
             <Link href="/contact" className="text-silk-black font-semibold underline">
-              Customer Support
+              {t("Customer Support")}
             </Link>
           </p>
         </div>

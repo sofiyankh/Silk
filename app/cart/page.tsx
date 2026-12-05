@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Plus, Minus, X, ArrowRight, ShoppingBag, Tag } from "@/components/icons";
 import { useCart } from "@/lib/cart-context";
+import { useLang } from "@/lib/i18n";
 import { formatPrice } from "@/lib/money";
 
 export default function CartPage() {
@@ -22,6 +23,7 @@ export default function CartPage() {
     shippingMillimes,
     totalMillimes,
   } = useCart();
+  const { t } = useLang();
 
   const [inputCode, setInputCode] = useState("");
   const [promoMessage, setPromoMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
@@ -45,16 +47,16 @@ export default function CartPage() {
           <ShoppingBag size={28} />
         </div>
         <h1 className="text-2xl font-bold uppercase tracking-tight text-silk-black">
-          Your Cart is Empty
+          {t("Your Cart is Empty")}
         </h1>
         <p className="text-sm text-silk-grey max-w-sm mx-auto">
-          You have no items in your shopping bag. Explore our collection of premium botanical streetwear.
+          {t("You have no items in your shopping bag. Explore our collection of premium botanical streetwear.")}
         </p>
         <Link
           href="/shop"
           className="inline-block bg-silk-black text-white text-xs uppercase font-semibold tracking-widest px-8 py-3.5 hover:bg-silk-charcoal transition"
         >
-          Discover Collection
+          {t("Discover Collection")}
         </Link>
       </div>
     );
@@ -65,13 +67,13 @@ export default function CartPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between pb-6 border-b border-silk-border">
           <h1 className="text-2xl font-bold uppercase tracking-tight text-silk-black">
-            Your Cart ({itemCount})
+            {t("Your Cart")} ({itemCount})
           </h1>
           <button
             onClick={clearCart}
             className="text-xs text-silk-grey hover:text-black underline uppercase tracking-wider"
           >
-            Clear Bag
+            {t("Clear Bag")}
           </button>
         </div>
 
@@ -100,7 +102,7 @@ export default function CartPage() {
                       </h3>
                     </Link>
                     <p className="text-xs text-silk-grey">
-                      Color: {item.color} | Size: {item.size}
+                      {t("Color")}: {t(item.color)} | {t("Size")}: {item.size}
                     </p>
                     <p className="text-xs font-semibold text-silk-black pt-1">
                       {formatPrice(item.priceMillimes)}
@@ -150,12 +152,12 @@ export default function CartPage() {
           <div className="lg:col-span-4">
             <div className="bg-silk-cream/40 border border-silk-border p-6 space-y-6">
               <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-silk-black border-b border-silk-border pb-3">
-                Order Summary
+                {t("Order Summary")}
               </h2>
 
               <div className="space-y-3 text-xs">
                 <div className="flex justify-between text-silk-grey">
-                  <span>Subtotal</span>
+                  <span>{t("Subtotal")}</span>
                   <span className="font-semibold text-silk-black">
                     {formatPrice(subtotalMillimes)}
                   </span>
@@ -165,21 +167,21 @@ export default function CartPage() {
                   <div className="flex justify-between text-green-700">
                     <span className="flex items-center gap-1">
                       <Tag size={12} />
-                      <span>Discount ({discountCode})</span>
+                      <span>{t("Discount")} ({discountCode})</span>
                     </span>
                     <span className="font-semibold">-{formatPrice(discountMillimes)}</span>
                   </div>
                 )}
 
                 <div className="flex justify-between text-silk-grey">
-                  <span>Shipping (Tunisia)</span>
+                  <span>{t("Shipping (Tunisia)")}</span>
                   <span className="font-semibold text-silk-black">
-                    {shippingMillimes === 0 ? "FREE" : formatPrice(shippingMillimes)}
+                    {shippingMillimes === 0 ? t("FREE") : formatPrice(shippingMillimes)}
                   </span>
                 </div>
 
                 <div className="pt-3 border-t border-silk-border flex justify-between text-sm font-bold text-silk-black">
-                  <span>Total</span>
+                  <span>{t("Total")}</span>
                   <span>{formatPrice(totalMillimes)}</span>
                 </div>
               </div>
@@ -188,18 +190,18 @@ export default function CartPage() {
               <div className="pt-2 border-t border-silk-border">
                 {discountCode ? (
                   <div className="flex items-center justify-between bg-green-50 border border-green-200 p-2.5 text-xs text-green-800">
-                    <span>Coupon <strong>{discountCode}</strong> applied</span>
+                    <span>{t("Coupon")} <strong>{discountCode}</strong> {t("applied")}</span>
                     <button
                       onClick={removeDiscount}
                       className="text-red-500 hover:underline uppercase text-[10px] font-bold"
                     >
-                      Remove
+                      {t("Remove")}
                     </button>
                   </div>
                 ) : (
                   <form onSubmit={handleApplyPromo} className="space-y-2">
                     <label className="text-[11px] uppercase tracking-wider text-silk-grey block">
-                      Have a promotional code?
+                      {t("Have a promotional code?")}
                     </label>
                     <div className="flex gap-2">
                       <input
@@ -213,7 +215,7 @@ export default function CartPage() {
                         type="submit"
                         className="bg-silk-black text-white text-xs font-semibold uppercase tracking-wider px-4 py-2 hover:bg-silk-charcoal transition"
                       >
-                        Apply
+                        {t("Apply")}
                       </button>
                     </div>
                     {promoMessage && (
@@ -235,7 +237,7 @@ export default function CartPage() {
                   href="/checkout"
                   className="w-full bg-silk-black text-white text-xs font-bold uppercase tracking-[0.2em] py-4 px-6 flex items-center justify-center gap-2 hover:bg-silk-charcoal transition shadow-md"
                 >
-                  <span>Proceed to Checkout</span>
+                  <span>{t("Proceed to Checkout")}</span>
                   <ArrowRight size={14} />
                 </Link>
 
@@ -243,7 +245,7 @@ export default function CartPage() {
                   href="/shop"
                   className="block text-center text-xs text-silk-grey hover:text-black uppercase tracking-wider underline pt-2"
                 >
-                  Continue Shopping
+                  {t("Continue Shopping")}
                 </Link>
               </div>
             </div>

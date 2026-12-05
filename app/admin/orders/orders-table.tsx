@@ -4,12 +4,18 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { Check, Truck, XCircle, Clock, ChevronDown, ChevronUp, Phone, MapPin } from "@/components/icons";
 import { formatPrice } from "@/lib/money";
+import { DesignPreviewModal, type PreviewData } from "./DesignPreview2D";
 
 export function OrdersTable({ initialOrders }: { initialOrders: any[] }) {
   const [orders, setOrders] = useState(initialOrders);
   const [activeTab, setActiveTab] = useState<string>("ALL");
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [loadingId, setLoadingId] = useState<string | null>(null);
+  // 2D design preview opened in a popup window (order id + payload).
+  const [preview, setPreview] = useState<{ id: string; data: PreviewData } | null>(null);
+  const [loadingDesignId, setLoadingDesignId] = useState<string | null>(null);
+  // Optional raw JSON view, kept separate from the visual preview.
+  const [rawDesigns, setRawDesigns] = useState<Record<string, any>>({});
 
   const filtered = activeTab === "ALL"
     ? orders
@@ -226,7 +232,135 @@ export function OrdersTable({ initialOrders }: { initialOrders: any[] }) {
                                 </div>
                               ))}
                             </div>
+
+                        {/* Studio Design Data — stored on the order items */}
+                        {ord.items?.some((it: any) => it.customDesignJson) && (
+                          <div className="space-y-1 text-[#aaaaaa]">
+                            <span className="text-[10px] uppercase font-bold text-[#666666] tracking-wider block">
+                              Studio Design Data
+                            </span>
+                            {ord.items
+                              .filter((it: any) => it.customDesignJson)
+                              .map((it: any) => {
+                                let parsed: any = null;
+                                try {
+                                  parsed = JSON.parse(it.customDesignJson);
+                                } catch {
+                                  parsed = null;
+                                }
+                                return (
+                                  <div
+                                    key={it.id}
+                                    className="rounded bg-[#1e1e1e] p-3 text-[10px] space-y-1"
+                                  >
+                                    <p className="text-emerald-400 font-semibold">
+                                      {it.productName} ({it.size}/{it.color}) x {it.quantity}
+                                    </p>
+                                    {parsed ? (
+                                      <>
+                                        <p className="text-zinc-300">
+                                          Hoodie {parsed.hoodieSize || "?"} · Color {parsed.garmentColor || "?"}
+                                        </p>
+                                        {Object.entries(parsed.panels || {}).map(
+                                          ([panel, layers]: any) =>
+                                            Array.isArray(layers) && layers.length > 0 && (
+                                              <p key={panel} className="text-zinc-400">
+                                                {panel}:{" "}
+                                                {layers
+                                                  .map((l: any) =>
+                                                    `${l.name || "art"}${l.sizeCm ? ` (${l.sizeCm.width}x${l.sizeCm.height}cm)` : ""}`
+                                                  )
+                                                  .join(", ")}
+                                              </p>
+                                            )
+                                        )}
+                                      </>
+                                    ) : (
+                                      <p className="text-zinc-500">Invalid JSON</p>
+                                    )}
+                                  </div>
+                                );
+                              })}
                           </div>
+                        )}
+                          </div>
+
+                        {/* Load JSON — opens a 2D model of the garment with every
+                            design at the buyer's exact coordinates. */}
+                        <div className="mt-4 space-y-2">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <button
+                              disabled={loadingDesignId === ord.id}
+                              onClick={async () => {
+                                setLoadingDesignId(ord.id);
+                                try {
+                                  const res = await fetch(
+                                    `/api/admin/orders/design-preview?orderNumber=${ord.number}`
+                                  );
+                                  const data = await res.json();
+                                  if (res.ok && data.success) {
+                                    if (data.data === null) {
+                                      alert("No studio design saved for this order");
+                                    } else {
+                                      setPreview({ id: ord.id, data: data.data });
+                                    }
+                                  } else {
+                                    alert(data.error || "Failed to load design preview");
+                                  }
+                                } catch (e) {
+                                  console.error(e);
+                                  alert("Error loading design preview");
+                                } finally {
+                                  setLoadingDesignId(null);
+                                }
+                              }}
+                              className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-[10px] font-semibold uppercase tracking-wider rounded"
+                            >
+                              {loadingDesignId === ord.id ? "Loading…" : "Load JSON"}
+                            </button>
+
+                            <button
+                              onClick={async () => {
+                                if (rawDesigns[ord.id]) {
+                                  const next = { ...rawDesigns };
+                                  delete next[ord.id];
+                                  setRawDesigns(next);
+                                  return;
+                                }
+                                try {
+                                  const res = await fetch(
+                                    `/api/admin/orders/load-json?orderNumber=${ord.number}`
+                                  );
+                                  const data = await res.json();
+                                  if (res.ok && data.success) {
+                                    if (data.data === null) {
+                                      alert("No saved data for this order");
+                                    } else {
+                                      setRawDesigns((prev) => ({ ...prev, [ord.id]: data.data }));
+                                    }
+                                  } else {
+                                    alert(data.error || "Failed to load raw JSON");
+                                  }
+                                } catch (e) {
+                                  console.error(e);
+                                  alert("Error loading raw JSON");
+                                }
+                              }}
+                              className="px-2 py-1.5 bg-[#2a2a2a] hover:bg-[#333333] text-zinc-300 text-[10px] font-semibold uppercase tracking-wider rounded"
+                            >
+                              {rawDesigns[ord.id] ? "Hide Raw JSON" : "Raw JSON"}
+                            </button>
+                          </div>
+
+                          {rawDesigns[ord.id] && (
+                            <div className="rounded bg-[#1e1e1e] p-4 text-[10px] overflow-auto max-h-[300px]">
+                              <pre className="text-zinc-300 whitespace-pre-wrap">
+                                {JSON.stringify(rawDesigns[ord.id], null, 2)}
+                              </pre>
+                            </div>
+                          )}
+                        </div>
+
                         </td>
                       </tr>
                     )}
@@ -237,6 +371,21 @@ export function OrdersTable({ initialOrders }: { initialOrders: any[] }) {
           </table>
         </div>
       </div>
+
+      {preview && (
+        <DesignPreviewModal
+          title={
+            orders.find((o) => o.id === preview.id)?.number || "Order"
+          }
+          subtitle={(() => {
+            const ord = orders.find((o) => o.id === preview.id);
+            if (!ord) return undefined;
+            return `${ord.contactName} · ${ord.contactPhone}`;
+          })()}
+          data={preview.data}
+          onClose={() => setPreview(null)}
+        />
+      )}
     </div>
   );
 }

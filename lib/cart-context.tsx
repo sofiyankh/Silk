@@ -1,9 +1,10 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from "react";
+import { useLang } from "@/lib/i18n";
 
 export interface CartItem {
-  id: string; // unique item key: `${variantId}`
+  id: string; // unique item key: `${variantId}` or unique custom key
   variantId: string;
   productId: string;
   productSlug: string;
@@ -15,6 +16,8 @@ export interface CartItem {
   image: string;
   quantity: number;
   maxStock: number;
+  isCustomDesign?: boolean;
+  customDesignJson?: string | null;
 }
 
 interface CartContextType {
@@ -41,6 +44,7 @@ const STORAGE_KEY = "silk_cart_v1";
 const DISCOUNT_KEY = "silk_discount_v1";
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
+  const { t } = useLang();
   const [items, setItems] = useState<CartItem[]>([]);
   const [discountCode, setDiscountCode] = useState<string | null>(null);
   const [discountPercent, setDiscountPercent] = useState<number>(0);
@@ -61,18 +65,58 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setIsLoaded(true);
   }, []);
 
+  // Persist cart to localStorage. Custom studio designs embed uploaded artwork as
+  // base64 data URLs, which can blow past the ~5MB storage quota. On quota errors,
+  // retry with oversized artwork data URLs replaced by small reference markers so
+  // the cart still survives a reload instead of crashing the app.
   useEffect(() => {
     if (!isLoaded) return;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    } catch {
+      try {
+        const compact = items.map((it) => {
+          if (!it.customDesignJson) return it;
+          try {
+            const parsed = JSON.parse(it.customDesignJson);
+            if (parsed && parsed.panels && typeof parsed.panels === "object") {
+              for (const key of Object.keys(parsed.panels)) {
+                parsed.panels[key] = parsed.panels[key].map((layer: any) => ({
+                  ...layer,
+                  artworkDataUrl:
+                    typeof layer.artworkDataUrl === "string" &&
+                    layer.artworkDataUrl.startsWith("data:") &&
+                    layer.artworkDataUrl.length > 2000
+                      ? `[uploaded-image:${layer.name || "art"}]`
+                      : layer.artworkDataUrl,
+                }));
+              }
+            }
+            return { ...it, customDesignJson: JSON.stringify(parsed) };
+          } catch {
+            return it;
+          }
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(compact));
+      } catch {
+        console.warn(
+          "[cart] Cart is too large to persist in localStorage; keeping it in memory for this session."
+        );
+      }
+    }
   }, [items, isLoaded]);
 
   const addItem = (item: Omit<CartItem, "id">) => {
-    const key = `${item.variantId}`;
+    const key = item.isCustomDesign
+      ? `custom-${item.variantId}-${Date.now()}`
+      : `${item.variantId}`;
     setItems((prev) => {
-      const existing = prev.find((it) => it.id === key);
-      if (existing) {
-        const newQty = Math.min(existing.quantity + item.quantity, item.maxStock);
-        return prev.map((it) => (it.id === key ? { ...it, quantity: newQty } : it));
+      if (!item.isCustomDesign) {
+        const existing = prev.find((it) => it.id === key);
+        if (existing) {
+          const newQty = Math.min(existing.quantity + item.quantity, item.maxStock);
+          return prev.map((it) => (it.id === key ? { ...it, quantity: newQty } : it));
+        }
       }
       return [...prev, { ...item, id: key }];
     });
@@ -100,8 +144,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setItems([]);
     setDiscountCode(null);
     setDiscountPercent(0);
-    localStorage.removeItem(STORAGE_KEY);
-    localStorage.removeItem(DISCOUNT_KEY);
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(DISCOUNT_KEY);
+    } catch {}
   };
 
   const applyDiscount = async (code: string) => {
@@ -109,21 +155,27 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     if (clean === "SILK10") {
       setDiscountCode("SILK10");
       setDiscountPercent(10);
-      localStorage.setItem(DISCOUNT_KEY, JSON.stringify({ code: "SILK10", percent: 10 }));
-      return { success: true, message: "10% discount applied!" };
+      try {
+        localStorage.setItem(DISCOUNT_KEY, JSON.stringify({ code: "SILK10", percent: 10 }));
+      } catch {}
+      return { success: true, message: t("10% discount applied!") };
     } else if (clean === "WELCOME") {
       setDiscountCode("WELCOME");
       setDiscountPercent(15);
-      localStorage.setItem(DISCOUNT_KEY, JSON.stringify({ code: "WELCOME", percent: 15 }));
-      return { success: true, message: "15% welcome discount applied!" };
+      try {
+        localStorage.setItem(DISCOUNT_KEY, JSON.stringify({ code: "WELCOME", percent: 15 }));
+      } catch {}
+      return { success: true, message: t("15% welcome discount applied!") };
     }
-    return { success: false, message: "Invalid discount code" };
+    return { success: false, message: t("Invalid discount code") };
   };
 
   const removeDiscount = () => {
     setDiscountCode(null);
     setDiscountPercent(0);
-    localStorage.removeItem(DISCOUNT_KEY);
+    try {
+      localStorage.removeItem(DISCOUNT_KEY);
+    } catch {}
   };
 
   const itemCount = items.reduce((sum, it) => sum + it.quantity, 0);

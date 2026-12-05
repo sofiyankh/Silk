@@ -8,6 +8,8 @@ import { HeroSection } from "@/components/HeroSection";
 import { SilkRailShowcase } from "@/components/SilkRailShowcase";
 import { ProductCard } from "@/components/ProductCard";
 import { ScrollReveal } from "@/components/ScrollRevealSections";
+import { NewsletterForm } from "@/components/NewsletterForm";
+import { Trans } from "@/lib/i18n";
 import { getOptimizedSrc } from "@/lib/image-variants";
 
 export const revalidate = 60; // ISR 60s cache
@@ -70,15 +72,17 @@ export default async function HomePage() {
         <div className="flex items-center justify-between mb-8">
           <div>
             <h2 className="text-sm font-bold tracking-[0.2em] uppercase text-silk-black">
-              Featured Collection
+              <Trans>Featured Collection</Trans>
             </h2>
-            <p className="text-xs text-silk-grey mt-0.5">Carefully curated seasonal capsules</p>
+            <p className="text-xs text-silk-grey mt-0.5">
+              <Trans>Carefully curated seasonal capsules</Trans>
+            </p>
           </div>
           <Link
             href="/collections"
             className="text-xs font-semibold uppercase tracking-widest text-silk-charcoal hover:text-black flex items-center gap-1 group"
           >
-            <span>View all</span>
+            <span><Trans>View all</Trans></span>
             <ArrowRight size={13} className="group-hover:translate-x-1.5 transition-transform duration-300" />
           </Link>
         </div>
@@ -104,10 +108,10 @@ export default async function HomePage() {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
                   <div className="absolute bottom-4 left-4 right-4 text-white">
                     <span className="text-[10px] uppercase tracking-widest text-white/70 block mb-0.5">
-                      {col.count}
+                      <Trans>{col.count}</Trans>
                     </span>
                     <h3 className="text-xs sm:text-sm font-semibold uppercase tracking-wider">
-                      {col.title}
+                      <Trans>{col.title}</Trans>
                     </h3>
                   </div>
                 </div>
@@ -122,15 +126,17 @@ export default async function HomePage() {
         <div className="flex items-center justify-between mb-8">
           <div>
             <h2 className="text-sm font-bold tracking-[0.2em] uppercase text-silk-black">
-              Featured Pieces
+              <Trans>Featured Pieces</Trans>
             </h2>
-            <p className="text-xs text-silk-grey mt-0.5">Heavyweight 450GSM cotton silhouettes</p>
+            <p className="text-xs text-silk-grey mt-0.5">
+              <Trans>Heavyweight 450GSM cotton silhouettes</Trans>
+            </p>
           </div>
           <Link
             href="/shop"
             className="text-xs font-semibold uppercase tracking-widest text-silk-charcoal hover:text-black flex items-center gap-1 group"
           >
-            <span>Shop Catalog</span>
+            <span><Trans>Shop Catalog</Trans></span>
             <ArrowRight size={13} className="group-hover:translate-x-1.5 transition-transform duration-300" />
           </Link>
         </div>
@@ -160,35 +166,37 @@ export default async function HomePage() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
               <div className="space-y-6">
                 <span className="text-[11px] uppercase tracking-[0.25em] text-silk-grey font-semibold">
-                  Brand Manifesto
+                  <Trans>Brand Manifesto</Trans>
                 </span>
                 <h2 className="text-3xl sm:text-4xl font-bold tracking-tight uppercase leading-tight text-silk-black">
-                  Art In Every Detail. <br />
-                  Oversized Silhouettes.
+                  <Trans>Art In Every Detail.</Trans> <br />
+                  <Trans>Oversized Silhouettes.</Trans>
                 </h2>
                 <p className="text-sm text-silk-grey leading-relaxed">
-                  Silk was founded at the crossroads of contemporary urban streetwear culture and
-                  traditional oriental botanical fine art. Each garment is constructed from 450GSM
-                  brushed organic cotton, offering substantial drape and luxurious comfort, finished
-                  with intricate embroidery and high-density screenprints that tell a story.
+                  <Trans>
+                    Silk was founded at the crossroads of contemporary urban streetwear culture and
+                    traditional oriental botanical fine art. Each garment is constructed from 450GSM
+                    brushed organic cotton, offering substantial drape and luxurious comfort, finished
+                    with intricate embroidery and high-density screenprints that tell a story.
+                  </Trans>
                 </p>
                 <div className="grid grid-cols-3 gap-4 pt-4 border-t border-silk-border">
                   <div>
                     <span className="block text-2xl font-bold text-silk-black">450</span>
                     <span className="text-[11px] uppercase tracking-wider text-silk-grey">
-                      GSM Cotton
+                      <Trans>GSM Cotton</Trans>
                     </span>
                   </div>
                   <div>
                     <span className="block text-2xl font-bold text-silk-black">100%</span>
                     <span className="text-[11px] uppercase tracking-wider text-silk-grey">
-                      Organic Fleece
+                      <Trans>Organic Fleece</Trans>
                     </span>
                   </div>
                   <div>
                     <span className="block text-2xl font-bold text-silk-black">COD</span>
                     <span className="text-[11px] uppercase tracking-wider text-silk-grey">
-                      Cash Delivery
+                      <Trans>Cash Delivery</Trans>
                     </span>
                   </div>
                 </div>
@@ -217,30 +225,36 @@ export default async function HomePage() {
             <div className="flex flex-col items-center p-4 space-y-2">
               <Truck size={24} className="text-silk-black" strokeWidth={1.5} />
               <h3 className="text-xs font-bold uppercase tracking-widest text-silk-black">
-                Cash on Delivery (COD)
+                <Trans>Cash on Delivery (COD)</Trans>
               </h3>
               <p className="text-xs text-silk-grey max-w-xs">
-                Inspect your garment upon arrival and pay in cash directly to our courier anywhere in Tunisia.
+                <Trans>
+                  Inspect your garment upon arrival and pay in cash directly to our courier anywhere in Tunisia.
+                </Trans>
               </p>
             </div>
 
             <div className="flex flex-col items-center p-4 space-y-2">
               <Sparkles size={24} className="text-silk-black" strokeWidth={1.5} />
               <h3 className="text-xs font-bold uppercase tracking-widest text-silk-black">
-                450GSM Luxury Terry
+                <Trans>450GSM Luxury Terry</Trans>
               </h3>
               <p className="text-xs text-silk-grey max-w-xs">
-                Heavyweight custom milled organic cotton crafted for exceptional drape and enduring softness.
+                <Trans>
+                  Heavyweight custom milled organic cotton crafted for exceptional drape and enduring softness.
+                </Trans>
               </p>
             </div>
 
             <div className="flex flex-col items-center p-4 space-y-2">
               <RefreshCw size={24} className="text-silk-black" strokeWidth={1.5} />
               <h3 className="text-xs font-bold uppercase tracking-widest text-silk-black">
-                Hassle-Free Exchanges
+                <Trans>Hassle-Free Exchanges</Trans>
               </h3>
               <p className="text-xs text-silk-grey max-w-xs">
-                Easy size exchange within 7 days to make sure your oversized silhouette fits you perfectly.
+                <Trans>
+                  Easy size exchange within 7 days to make sure your oversized silhouette fits you perfectly.
+                </Trans>
               </p>
             </div>
           </div>
@@ -250,33 +264,17 @@ export default async function HomePage() {
       {/* 6. Newsletter Subscription */}
       <section className="max-w-4xl mx-auto px-4 text-center space-y-4 pt-8">
         <h3 className="text-xs font-bold uppercase tracking-[0.25em] text-silk-grey">
-          The Silk Archive
+          <Trans>The Silk Archive</Trans>
         </h3>
         <h2 className="text-2xl sm:text-3xl font-bold tracking-tight uppercase text-silk-black">
-          Join Our Community For Exclusive Drops
+          <Trans>Join Our Community For Exclusive Drops</Trans>
         </h2>
         <p className="text-xs sm:text-sm text-silk-grey max-w-md mx-auto">
-          Receive private access to limited capsule releases, seasonal archives, and secret discount codes.
+          <Trans>
+            Receive private access to limited capsule releases, seasonal archives, and secret discount codes.
+          </Trans>
         </p>
-        <form
-          action="/api/newsletter"
-          method="POST"
-          className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto pt-2"
-        >
-          <input
-            type="email"
-            name="email"
-            required
-            placeholder="Enter your email address"
-            className="flex-1 px-4 py-3 bg-white border border-silk-border text-xs focus:outline-none focus:border-silk-black text-silk-black"
-          />
-          <button
-            type="submit"
-            className="tactile-button px-6 py-3 bg-silk-black text-white text-xs font-semibold uppercase tracking-widest hover:bg-silk-charcoal transition shadow-sm"
-          >
-            Subscribe
-          </button>
-        </form>
+        <NewsletterForm />
       </section>
     </div>
   );

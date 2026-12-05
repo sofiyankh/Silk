@@ -1,4 +1,4 @@
-const RETRYABLE_PRISMA_CODES = new Set(["P1001", "P1002", "P1008", "P1017"]);
+const RETRYABLE_PRISMA_CODES = new Set(["P1001", "P1002", "P1008", "P1017", "P2024"]);
 const RETRY_DELAYS_MS = [500, 1500];
 
 function isRetryableDbError(err: unknown): boolean {
@@ -6,6 +6,9 @@ function isRetryableDbError(err: unknown): boolean {
   const e = err as { name?: string; code?: string };
   if (e.name === "PrismaClientInitializationError") return true;
   if (e.code && RETRYABLE_PRISMA_CODES.has(e.code)) return true;
+  // P2024 normally comes with a code, but the pooler reports it as a plain
+  // message in some paths; retrying picks up a fresh pooled connection.
+  if (/connection pool/i.test((e as { message?: string }).message || "")) return true;
   return false;
 }
 

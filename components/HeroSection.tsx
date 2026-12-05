@@ -4,14 +4,17 @@ import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "@/components/icons";
+import { useLang } from "@/lib/i18n";
 import gsap from "gsap";
 
 export function HeroSection() {
+  const { t } = useLang();
   const [useVideoBg, setUseVideoBg] = useState(true);
   const [canLoadVideo, setCanLoadVideo] = useState(false);
   const [videoReady, setVideoReady] = useState(false);
 
   const containerRef = useRef<HTMLElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const badgeRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const descRef = useRef<HTMLParagraphElement>(null);
@@ -28,6 +31,39 @@ export function HeroSection() {
       return () => window.cancelAnimationFrame(id);
     }
   }, []);
+
+  // Decoding a looping video costs a frame budget every frame, so only run it while
+  // the hero is actually on screen and the tab is visible.
+  useEffect(() => {
+    const video = videoRef.current;
+    const section = containerRef.current;
+    if (!video) return;
+
+    let onScreen = true;
+    const sync = () => {
+      const shouldPlay = onScreen && !document.hidden;
+      if (shouldPlay) {
+        if (video.paused) void video.play().catch(() => {});
+      } else if (!video.paused) {
+        video.pause();
+      }
+    };
+
+    const observer = section
+      ? new IntersectionObserver(([entry]) => {
+          onScreen = entry.isIntersecting;
+          sync();
+        }, { threshold: 0.05 })
+      : null;
+    observer?.observe(section!);
+    document.addEventListener("visibilitychange", sync);
+    sync();
+
+    return () => {
+      observer?.disconnect();
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, [canLoadVideo]);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -82,6 +118,7 @@ export function HeroSection() {
           />
           {canLoadVideo && (
             <video
+              ref={videoRef}
               autoPlay
               muted
               loop
@@ -89,7 +126,7 @@ export function HeroSection() {
               preload="none"
               poster="/videos/sakura-ambient-poster.webp"
               onCanPlay={() => setVideoReady(true)}
-              className={`absolute inset-0 w-full h-full object-cover filter saturate-110 transition-opacity duration-700 ${
+              className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${
                 videoReady ? "opacity-60" : "opacity-0"
               }`}
             >
@@ -119,25 +156,26 @@ export function HeroSection() {
             ref={badgeRef}
             className="inline-flex items-center gap-2 px-3 py-1 border border-white/20 bg-white/5 backdrop-blur-sm text-[11px] uppercase tracking-[0.25em] text-white/90"
           >
-            <span>Spring / Summer 2026</span>
+            <span>{t("Spring / Summer 2026")}</span>
             <span className="w-1.5 h-1.5 rounded-full bg-silk-pink" />
-            <span>Botanical Series</span>
+            <span>{t("Botanical Series")}</span>
           </div>
 
           <h1
             ref={headingRef}
             className="text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight uppercase leading-[0.95] text-white"
           >
-            More Than Just <br />
-            <span className="font-light italic text-white/90">Clothes.</span>
+            {t("More Than Just")} <br />
+            <span className="font-light italic text-white/90">{t("Clothes")}.</span>
           </h1>
 
           <p
             ref={descRef}
             className="text-sm sm:text-base text-white/80 font-light tracking-wide max-w-lg leading-relaxed"
           >
-            Streetwear for a different generation. Oversized 450GSM cotton silhouettes layered with
-            hand-illustrated cherry blossoms and delicate butterfly artwork.
+            {t(
+              "Streetwear for a different generation. Oversized 450GSM cotton silhouettes layered with hand-illustrated cherry blossoms and delicate butterfly artwork."
+            )}
           </p>
 
           <div ref={ctaRef} className="pt-2 flex flex-wrap items-center gap-4">
@@ -145,7 +183,7 @@ export function HeroSection() {
               href="/shop"
               className="tactile-button inline-flex items-center gap-3 bg-white text-silk-black text-xs font-semibold uppercase tracking-[0.2em] px-8 py-4 hover:bg-silk-cream transition-all duration-300 shadow-xl group cursor-pointer"
             >
-              <span>Shop Now</span>
+              <span>{t("Shop Now")}</span>
               <ArrowRight size={14} className="group-hover:translate-x-1.5 transition-transform duration-300" />
             </Link>
 
@@ -153,7 +191,7 @@ export function HeroSection() {
               href="/collections"
               className="tactile-button inline-flex items-center gap-2 border border-white/40 text-white text-xs font-semibold uppercase tracking-[0.2em] px-6 py-4 hover:border-white hover:bg-white/10 transition-all duration-300 backdrop-blur-sm cursor-pointer"
             >
-              <span>Collections</span>
+              <span>{t("Collections")}</span>
             </Link>
           </div>
         </div>
@@ -161,12 +199,12 @@ export function HeroSection() {
 
       {/* Video / Background Switcher control */}
       <div className="absolute bottom-3 right-3 sm:bottom-6 sm:right-6 z-20 flex items-center gap-2 sm:gap-3 text-[10px] sm:text-[11px] uppercase tracking-widest text-white/70 bg-black/40 backdrop-blur-md px-2.5 py-1 sm:px-3 sm:py-1.5 border border-white/10 rounded">
-        <span>Ambient Video</span>
+        <span>{t("Ambient Video")}</span>
         <button
           onClick={() => setUseVideoBg(!useVideoBg)}
           className="text-white hover:underline font-medium"
         >
-          {useVideoBg ? "Switch to Photo" : "Play Video"}
+          {useVideoBg ? t("Switch to Photo") : t("Play Video")}
         </button>
       </div>
     </section>

@@ -43,7 +43,10 @@ export async function GET() {
 
     for (const o of orders) {
       const itemsSummary = o.items
-        .map((it) => `${it.productName} (${it.color}/${it.size}) x${it.quantity}`)
+        .map((it) => {
+          const customTag = it.customDesignJson ? " [Custom Design]" : "";
+          return `${it.productName} (${it.color}/${it.size}) x${it.quantity}${customTag}`;
+        })
         .join(" | ");
       const itemsCount = o.items.reduce((sum, it) => sum + it.quantity, 0);
 

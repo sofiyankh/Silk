@@ -1,7 +1,14 @@
 import type { Metadata } from "next";
 import Script from "next/script";
+import { Caveat } from "next/font/google";
 import "./globals.css";
 import { StorefrontShell } from "@/components/StorefrontShell";
+
+const caveat = Caveat({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  variable: "--font-handwritten",
+});
 
 export const metadata: Metadata = {
   title: "SILK — Artistic Streetwear Label",
@@ -14,7 +21,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="ar-TN" dir="rtl" className={caveat.variable}>
       <body className="antialiased selection:bg-silk-black selection:text-white">
         <StorefrontShell>{children}</StorefrontShell>
         <Script id="gebrush-ui" strategy="afterInteractive">

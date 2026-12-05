@@ -2,6 +2,7 @@ import React from "react";
 import { Users, Mail, Phone, ShoppingBag } from "@/components/icons";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/money";
+import { AdminDbError } from "@/components/AdminDbError";
 
 export const revalidate = 0;
 
@@ -17,17 +18,23 @@ interface ClientSummary {
 }
 
 export default async function AdminCustomersPage() {
-  const orders = await db.order.findMany({
-    orderBy: { createdAt: "desc" },
-    select: {
-      contactName: true,
-      contactPhone: true,
-      contactEmail: true,
-      city: true,
-      totalMillimes: true,
-      createdAt: true,
-    },
-  });
+  let orders: any[] = [];
+  try {
+    orders = await db.order.findMany({
+      orderBy: { createdAt: "desc" },
+      select: {
+        contactName: true,
+        contactPhone: true,
+        contactEmail: true,
+        city: true,
+        totalMillimes: true,
+        createdAt: true,
+      },
+    });
+  } catch (err: any) {
+    console.error("[Admin] DB unavailable:", err?.message || err);
+    return <AdminDbError />;
+  }
 
   // Aggregate clients by phone number / name from database
   const clientsMap = new Map<string, ClientSummary>();

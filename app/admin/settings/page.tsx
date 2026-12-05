@@ -1,11 +1,18 @@
 import React from "react";
 import { db } from "@/lib/db";
 import { SettingsForm } from "./settings-form";
+import { AdminDbError } from "@/components/AdminDbError";
 
 export const revalidate = 0;
 
 export default async function AdminSettingsPage() {
-  const settingsList = await db.setting.findMany();
+  let settingsList: any[] = [];
+  try {
+    settingsList = await db.setting.findMany();
+  } catch (err: any) {
+    console.error("[Admin] DB unavailable:", err?.message || err);
+    return <AdminDbError />;
+  }
   const settings: Record<string, string> = {};
   settingsList.forEach((s) => {
     settings[s.key] = s.value;

@@ -6,8 +6,15 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { ShieldCheck, Truck, CreditCard, ArrowRight, CheckCircle2 } from "@/components/icons";
 import { useCart } from "@/lib/cart-context";
+import { useLang } from "@/lib/i18n";
 import { formatPrice } from "@/lib/money";
 import { getOptimizedSrc } from "@/lib/image-variants";
+
+const DEBUG_PERF = true;
+
+function bytesOf(value: string): number {
+  return new TextEncoder().encode(value).length;
+}
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -20,6 +27,7 @@ export default function CheckoutPage() {
     shippingMillimes,
     totalMillimes,
   } = useCart();
+  const { t } = useLang();
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -76,12 +84,12 @@ export default function CheckoutPage() {
     if (isSubmittingRef.current || loading) return;
 
     if (!items.length) {
-      setError("Your cart is empty");
+      setError(t("Your cart is empty"));
       return;
     }
 
     if (!formData.fullName || !formData.phone || !formData.address) {
-      setError("Please fill in all mandatory shipping fields");
+      setError(t("Please fill in all mandatory shipping fields"));
       return;
     }
 
@@ -90,29 +98,55 @@ export default function CheckoutPage() {
     setError(null);
 
     try {
+      const buildStart = performance.now();
+      const body = JSON.stringify({
+        items,
+        shippingInfo: formData,
+        paymentMethod,
+        discountCode,
+      });
+      if (DEBUG_PERF) {
+        const designBytes = items.map((it) =>
+          it.customDesignJson ? bytesOf(it.customDesignJson) : 0
+        );
+        console.log(
+          `[PERF] checkout payload bytes=${bytesOf(body)} designs=[${designBytes.join(
+            ", "
+          )}] buildMs=${(performance.now() - buildStart).toFixed(1)}`
+        );
+      }
+
+      const fetchStart = performance.now();
       const res = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          items,
-          shippingInfo: formData,
-          paymentMethod,
-          discountCode,
-        }),
+        body,
       });
 
       const data = await res.json().catch(() => ({}));
+      if (DEBUG_PERF) {
+        console.log(
+          `[PERF] order POST status=${res.status} roundTripMs=${(
+            performance.now() - fetchStart
+          ).toFixed(0)}`
+        );
+        if (data?.perf) {
+          console.log(
+            `[PERF] server totalMs=${data.perf.totalMs} transactionMs=${data.perf.transactionMs} fileWriteMs=${data.perf.fileMs} savedFileBytes=${data.perf.fileBytes} designBytes=${data.perf.designBytes}`
+          );
+        }
+      }
       if (!res.ok) {
         if (res.status === 503) {
-          throw new Error("Our checkout is experiencing high traffic right now. Your cart is safe — please try again in a moment.");
+          throw new Error(t("Our checkout is experiencing high traffic right now. Your cart is safe — please try again in a moment."));
         }
-        throw new Error(data.error || "Failed to process order. Your cart has been preserved.");
+        throw new Error(data.error || t("Failed to process order. Your cart has been preserved."));
       }
 
       clearCart();
       router.push(`/order/${data.order.number}`);
     } catch (err: any) {
-      setError(err.message || "An unexpected error occurred. Your cart has been preserved — please try again.");
+      setError(err.message || t("An unexpected error occurred. Your cart has been preserved — please try again."));
       isSubmittingRef.current = false;
       setLoading(false);
     }
@@ -122,16 +156,16 @@ export default function CheckoutPage() {
     return (
       <div className="max-w-4xl mx-auto px-4 py-24 text-center space-y-4">
         <h1 className="text-2xl font-bold uppercase tracking-tight text-silk-black">
-          No items to checkout
+          {t("No items to checkout")}
         </h1>
         <p className="text-sm text-silk-grey">
-          Please add items to your cart before proceeding to checkout.
+          {t("Please add items to your cart before proceeding to checkout.")}
         </p>
         <Link
           href="/shop"
           className="inline-block bg-silk-black text-white text-xs uppercase font-semibold tracking-widest px-8 py-3.5"
         >
-          Explore Shop
+          {t("Explore Shop")}
         </Link>
       </div>
     );
@@ -142,9 +176,9 @@ export default function CheckoutPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="pb-6 border-b border-silk-border mb-8">
           <h1 className="text-2xl font-bold uppercase tracking-tight text-silk-black">
-            Checkout
+            {t("Checkout")}
           </h1>
-          <p className="text-xs text-silk-grey mt-1">Complete your order with secure delivery</p>
+          <p className="text-xs text-silk-grey mt-1">{t("Complete your order with secure delivery")}</p>
         </div>
 
         {error && (
@@ -162,13 +196,13 @@ export default function CheckoutPage() {
                 <span className="w-5 h-5 rounded-full bg-silk-black text-white flex items-center justify-center text-[10px]">
                   1
                 </span>
-                <span>Shipping Information</span>
+                <span>{t("Shipping Information")}</span>
               </h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                 <div className="sm:col-span-2 space-y-1">
                   <label className="text-[11px] uppercase tracking-wider text-silk-grey font-medium">
-                    Full Name *
+                    {t("Full Name *")}
                   </label>
                   <input
                     type="text"
@@ -182,7 +216,7 @@ export default function CheckoutPage() {
 
                 <div className="space-y-1">
                   <label className="text-[11px] uppercase tracking-wider text-silk-grey font-medium">
-                    Email Address *
+                    {t("Email Address *")}
                   </label>
                   <input
                     type="email"
@@ -196,7 +230,7 @@ export default function CheckoutPage() {
 
                 <div className="space-y-1">
                   <label className="text-[11px] uppercase tracking-wider text-silk-grey font-medium">
-                    Phone Number (Tunisia) *
+                    {t("Phone Number (Tunisia) *")}
                   </label>
                   <input
                     type="tel"
@@ -211,7 +245,7 @@ export default function CheckoutPage() {
 
                 <div className="sm:col-span-2 space-y-1">
                   <label className="text-[11px] uppercase tracking-wider text-silk-grey font-medium">
-                    Street Address *
+                    {t("Street Address *")}
                   </label>
                   <input
                     type="text"
@@ -226,7 +260,7 @@ export default function CheckoutPage() {
 
                 <div className="space-y-1">
                   <label className="text-[11px] uppercase tracking-wider text-silk-grey font-medium">
-                    City / Delegation *
+                    {t("City / Delegation *")}
                   </label>
                   <input
                     type="text"
@@ -240,7 +274,7 @@ export default function CheckoutPage() {
 
                 <div className="space-y-1">
                   <label className="text-[11px] uppercase tracking-wider text-silk-grey font-medium">
-                    Governorate (Gouvernorat) *
+                    {t("Governorate (Gouvernorat) *")}
                   </label>
                   <select
                     name="governorate"
@@ -258,7 +292,7 @@ export default function CheckoutPage() {
 
                 <div className="space-y-1">
                   <label className="text-[11px] uppercase tracking-wider text-silk-grey font-medium">
-                    Postal Code
+                    {t("Postal Code")}
                   </label>
                   <input
                     type="text"
@@ -272,7 +306,7 @@ export default function CheckoutPage() {
                 <div className="sm:col-span-2 pt-2">
                   <p className="text-[11px] text-silk-grey flex items-center gap-1.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span>
-                    Direct guest checkout &mdash; our team will call your phone number to confirm before dispatch.
+                    {t("Direct guest checkout — our team will call your phone number to confirm before dispatch.")}
                   </p>
                 </div>
               </div>
@@ -284,7 +318,7 @@ export default function CheckoutPage() {
                 <span className="w-5 h-5 rounded-full bg-silk-black text-white flex items-center justify-center text-[10px]">
                   2
                 </span>
-                <span>Payment Method</span>
+                <span>{t("Payment Method")}</span>
               </h2>
 
               <div className="pt-2">
@@ -296,14 +330,14 @@ export default function CheckoutPage() {
                   <div className="space-y-1.5 flex-1">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
                       <span className="text-xs font-bold uppercase tracking-wider text-silk-black">
-                        Cash on Delivery • Paiement à la livraison (COD)
+                        {t("Cash on Delivery • Paiement à la livraison (COD)")}
                       </span>
                       <span className="text-[10px] uppercase font-semibold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded self-start sm:self-auto">
-                        Available Nationwide
+                        {t("Available Nationwide")}
                       </span>
                     </div>
                     <p className="text-xs text-silk-grey leading-relaxed">
-                      Pay in cash directly to the courier when your package arrives at your doorstep anywhere in Tunisia (Monastir, Tunis, Sousse, Sfax, etc.). No online payment or credit card required.
+                      {t("Pay in cash directly to the courier when your package arrives at your doorstep anywhere in Tunisia (Monastir, Tunis, Sousse, Sfax, etc.). No online payment or credit card required.")}
                     </p>
                   </div>
                 </div>
@@ -317,11 +351,11 @@ export default function CheckoutPage() {
                 disabled={loading}
                 className="w-full bg-silk-black text-white text-xs font-bold uppercase tracking-[0.2em] py-4 px-6 flex items-center justify-center gap-2 hover:bg-silk-charcoal transition shadow-lg disabled:opacity-50"
               >
-                <span>{loading ? "Processing Order..." : "Place Order"}</span>
+                <span>{loading ? t("Processing Order...") : t("Place Order")}</span>
                 <ArrowRight size={14} />
               </button>
               <p className="text-center text-[11px] text-silk-grey mt-2">
-                By placing your order, you agree to Silk terms of service & COD policy.
+                {t("By placing your order, you agree to Silk terms of service & COD policy.")}
               </p>
             </div>
           </div>
@@ -330,7 +364,7 @@ export default function CheckoutPage() {
           <div className="lg:col-span-5">
             <div className="bg-silk-cream/40 border border-silk-border p-6 space-y-6 sticky top-28">
               <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-silk-black border-b border-silk-border pb-3">
-                Order Summary ({items.length})
+                {t("Order Summary")} ({items.length})
               </h2>
 
               {/* Items List */}
@@ -355,7 +389,7 @@ export default function CheckoutPage() {
                         {item.name}
                       </h4>
                       <p className="text-[11px] text-silk-grey">
-                        {item.color} • Size {item.size}
+                        {t(item.color)} • {t("Size")} {item.size}
                       </p>
                     </div>
 
@@ -369,7 +403,7 @@ export default function CheckoutPage() {
               {/* Price Calculation breakdown */}
               <div className="space-y-2.5 text-xs pt-4 border-t border-silk-border">
                 <div className="flex justify-between text-silk-grey">
-                  <span>Subtotal</span>
+                  <span>{t("Subtotal")}</span>
                   <span className="font-semibold text-silk-black">
                     {formatPrice(subtotalMillimes)}
                   </span>
@@ -377,20 +411,20 @@ export default function CheckoutPage() {
 
                 {discountMillimes > 0 && (
                   <div className="flex justify-between text-green-700">
-                    <span>Discount ({discountCode})</span>
+                    <span>{t("Discount")} ({discountCode})</span>
                     <span className="font-semibold">-{formatPrice(discountMillimes)}</span>
                   </div>
                 )}
 
                 <div className="flex justify-between text-silk-grey">
-                  <span>Delivery (Tunisia)</span>
+                  <span>{t("Delivery (Tunisia)")}</span>
                   <span className="font-semibold text-silk-black">
-                    {shippingMillimes === 0 ? "FREE" : formatPrice(shippingMillimes)}
+                    {shippingMillimes === 0 ? t("FREE") : formatPrice(shippingMillimes)}
                   </span>
                 </div>
 
                 <div className="pt-3 border-t border-silk-border flex justify-between text-sm font-bold text-silk-black">
-                  <span>Total Amount Due</span>
+                  <span>{t("Total Amount Due")}</span>
                   <span>{formatPrice(totalMillimes)}</span>
                 </div>
               </div>
@@ -399,9 +433,9 @@ export default function CheckoutPage() {
               <div className="p-3 bg-white border border-silk-border/80 text-[11px] text-silk-grey space-y-1">
                 <div className="font-semibold text-silk-black flex items-center gap-1.5">
                   <Truck size={13} />
-                  <span>Express Courier Delivery</span>
+                  <span>{t("Express Courier Delivery")}</span>
                 </div>
-                <p>Delivery in 24–48 hours. Our delivery agent will contact your phone before arriving.</p>
+                <p>{t("Delivery in 24–48 hours. Our delivery agent will contact your phone before arriving.")}</p>
               </div>
             </div>
           </div>

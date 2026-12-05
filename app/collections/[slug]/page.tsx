@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { withRetry } from "@/lib/with-retry";
 import { ProductCard } from "@/components/ProductCard";
+import { Trans } from "@/lib/i18n";
 import { getOptimizedSrc } from "@/lib/image-variants";
 
 export const revalidate = 60;
@@ -75,13 +76,13 @@ export default async function CollectionDetailPage({ params }: CollectionDetailP
         />
         <div className="relative z-10 text-center max-w-xl px-4 space-y-3">
           <span className="text-[11px] tracking-[0.25em] uppercase text-white/70 block">
-            Capsule Archive
+            <Trans>Capsule Archive</Trans>
           </span>
           <h1 className="text-3xl sm:text-5xl font-bold uppercase tracking-tight">
-            {info.title}
+            <Trans>{info.title}</Trans>
           </h1>
           <p className="text-xs sm:text-sm text-white/90 font-light leading-relaxed">
-            {info.desc}
+            <Trans>{info.desc}</Trans>
           </p>
         </div>
       </div>
@@ -90,16 +91,18 @@ export default async function CollectionDetailPage({ params }: CollectionDetailP
         <div className="flex items-center justify-between pb-6 border-b border-silk-border text-xs text-silk-grey mb-8">
           <div className="flex items-center gap-2">
             <Link href="/" className="hover:text-black">
-              Home
+              <Trans>Home</Trans>
             </Link>
             <span>/</span>
             <Link href="/collections" className="hover:text-black">
-              Collections
+              <Trans>Collections</Trans>
             </Link>
             <span>/</span>
-            <span className="text-silk-black font-semibold uppercase">{info.title}</span>
+            <span className="text-silk-black font-semibold uppercase"><Trans>{info.title}</Trans></span>
           </div>
-          <span className="font-medium text-silk-black">{products.length} garments in capsule</span>
+          <span className="font-medium text-silk-black">
+            {products.length} <Trans>garments in capsule</Trans>
+          </span>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
