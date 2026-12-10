@@ -114,7 +114,6 @@ export default function ContactPage() {
                   <input
                     type="text"
                     required
-                    placeholder="Sofiene Kh"
                     className="w-full bg-silk-cream/20 border border-silk-border text-xs px-3.5 py-2.5 text-silk-black focus:outline-none focus:border-silk-black"
                   />
                 </div>
@@ -126,7 +125,6 @@ export default function ContactPage() {
                   <input
                     type="email"
                     required
-                    placeholder="name@example.com"
                     className="w-full bg-silk-cream/20 border border-silk-border text-xs px-3.5 py-2.5 text-silk-black focus:outline-none focus:border-silk-black"
                   />
                 </div>

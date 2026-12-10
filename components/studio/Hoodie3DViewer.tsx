@@ -152,11 +152,15 @@ function calibrateGarmentFromGLB(
     }
   }
 
-  // Torso X bounds at mid-chest (below armpit/shoulder, above hem flare)
-  let torsoMinX = -0.38;
-  let torsoMaxX = 0.38;
+  // Torso X bounds at mid-chest (between rib hem and armpits, excluding sleeves)
+  let torsoMinX = -0.41;
+  let torsoMaxX = 0.41;
   const chestSlice = verts.filter(
-    (v) => v.y > hemBottomY + 0.12 && v.y < hemBottomY + 0.45 && Math.abs(v.x) < 0.44
+    (v) =>
+      v.y > hemBottomY + 0.24 &&
+      v.y < hemBottomY + 0.65 &&
+      Math.abs(v.x) < 0.48 &&
+      Math.abs(v.z) > 0.04
   );
   if (chestSlice.length > 50) {
     torsoMinX = Math.min(...chestSlice.map((v) => v.x));
@@ -591,10 +595,11 @@ export function Hoodie3DViewer({
         panelScale.scaleY
       );
 
-      // Apply getSizeTransform relative to fixed Size M GLB proportions
-      const decalW = (scaledDims.width / 100) * cal.torsoWidth;
-      const decalH = (scaledDims.height / 100) * (GLB_REFERENCE.length - RIB_CM) * worldPerCmM;
-      let decalDepth = 0.42;
+      // Approximate curved 3D torso surface width & exact collar-to-rib bodySpanY
+      // so "Full front" / 2D % dimensions match the 3D hoodie surface 1:1.
+      const decalW = (scaledDims.width / 100) * cal.torsoWidth * 1.12;
+      const decalH = (scaledDims.height / 100) * bodySpanY;
+      let decalDepth = 0.55;
 
       const rayOrigin = new THREE.Vector3();
       const rayDir = new THREE.Vector3(0, 0, -1);
@@ -609,7 +614,7 @@ export function Hoodie3DViewer({
         rayOrigin.set(wx, wy, cal.boxSize.z * 2);
         rayDir.set(0, 0, -1);
         upVec.set(0, 1, 0);
-        decalDepth = Math.min(cal.boxSize.z * 0.55, 0.42);
+        decalDepth = Math.min(cal.boxSize.z * 0.72, 0.55);
       } else if (panelKey === "back") {
         // Looking at the back: left of pattern is +X, right is -X
         const wx = cal.torsoMaxX - uFrac * cal.torsoWidth;
@@ -617,7 +622,7 @@ export function Hoodie3DViewer({
         rayOrigin.set(wx, wy, -cal.boxSize.z * 2);
         rayDir.set(0, 0, 1);
         upVec.set(0, 1, 0);
-        decalDepth = Math.min(cal.boxSize.z * 0.55, 0.42);
+        decalDepth = Math.min(cal.boxSize.z * 0.72, 0.55);
       } else if (panelKey === "pocket") {
         // Pocket sits on lower front above hem rib
         const pocketW_world = 38 * worldPerCmM;

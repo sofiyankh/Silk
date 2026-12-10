@@ -2,28 +2,43 @@ import React from "react";
 import { db } from "@/lib/db";
 import { OrdersTable } from "./orders-table";
 import { AdminDbError } from "@/components/AdminDbError";
+import { AdminPagination } from "@/components/AdminPagination";
 
 export const revalidate = 0;
 
-export default async function AdminOrdersPage() {
+const PAGE_SIZE = 20;
+
+export default async function AdminOrdersPage({
+  searchParams,
+}: {
+  searchParams?: { page?: string };
+}) {
+  const currentPage = Math.max(1, Number(searchParams?.page) || 1);
   let orders: any[] = [];
+  let totalCount = 0;
   try {
-    orders = await db.order.findMany({
-      include: {
-        items: {
-          select: {
-            id: true,
-            productName: true,
-            size: true,
-            color: true,
-            quantity: true,
-            unitMillimes: true,
+    [orders, totalCount] = await Promise.all([
+      db.order.findMany({
+        skip: (currentPage - 1) * PAGE_SIZE,
+        take: PAGE_SIZE,
+        include: {
+          items: {
+            select: {
+              id: true,
+              productName: true,
+              size: true,
+              color: true,
+              quantity: true,
+              unitMillimes: true,
+              customDesignJson: true,
+            },
           },
+          statusHistory: { orderBy: { createdAt: "desc" } },
         },
-        statusHistory: { orderBy: { createdAt: "desc" } },
-      },
-      orderBy: { createdAt: "desc" },
-    });
+        orderBy: { createdAt: "desc" },
+      }),
+      db.order.count(),
+    ]);
   } catch (err: any) {
     console.error("[Admin] DB unavailable:", err?.message || err);
     return <AdminDbError />;
@@ -34,7 +49,7 @@ export default async function AdminOrdersPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-[#252525] gap-4">
         <div>
           <h1 className="text-xl font-bold uppercase tracking-wider text-white">
-            Customer Orders ({orders.length})
+            Customer Orders ({totalCount})
           </h1>
           <p className="text-xs text-[#888888] mt-0.5">
             Audit trail, customer contact numbers, COD verification & CSV / Google Sheets storage
@@ -66,6 +81,12 @@ export default async function AdminOrdersPage() {
       </div>
 
       <OrdersTable initialOrders={orders} />
+      <AdminPagination
+        currentPage={currentPage}
+        totalItems={totalCount}
+        pageSize={PAGE_SIZE}
+        basePath="/admin/orders"
+      />
     </div>
   );
 }

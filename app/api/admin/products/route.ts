@@ -33,11 +33,38 @@ export async function POST(req: Request) {
       colorHex = "#151515",
       imageUrl,
       initialStock = 15,
+      shopImages = [],
+      dropId = "",
+      collectionName = "",
+      railImage = "",
+      railBackImage = "",
     } = body;
 
     if (!nameEn || !slug || !basePriceMillimes) {
       return NextResponse.json({ error: "Missing required fields (name, slug, price)" }, { status: 400 });
     }
+
+    const cleanDropId = String(dropId || "").trim();
+    const cleanRailImage = String(railImage || "").trim();
+    const cleanRailBackImage = String(railBackImage || "").trim();
+
+    // Rails are only for drop pieces: a drop product must carry both rail cutouts.
+    if (cleanDropId && (!cleanRailImage || !cleanRailBackImage)) {
+      return NextResponse.json(
+        { error: "Drop products require 2 rail images (front + back)" },
+        { status: 400 }
+      );
+    }
+
+    const cleanShopImages: string[] = (Array.isArray(shopImages) ? shopImages : [])
+      .map((u: any) => String(u || "").trim())
+      .filter(Boolean)
+      .slice(0, 3);
+
+    const imageRows =
+      cleanShopImages.length > 0
+        ? cleanShopImages
+        : [imageUrl || "/brand/products/black-signature-hoodie/front.jpg"];
 
     const cleanSlug = slug.toLowerCase().trim().replace(/[^a-z0-9-]/g, "-");
 
@@ -66,15 +93,17 @@ export async function POST(req: Request) {
         isPublished: !!isPublished,
         isFeatured: !!isFeatured,
         isNew: !!isNew,
+        dropId: cleanDropId || null,
+        collectionName: String(collectionName || "").trim() || null,
+        railImage: cleanDropId ? cleanRailImage : null,
+        railBackImage: cleanDropId ? cleanRailBackImage : null,
         images: {
-          create: [
-            {
-              url: imageUrl || "/brand/products/black-signature-hoodie/front.jpg",
-              position: 0,
-              altEn: nameEn,
-              altFr: nameFr || nameEn,
-            },
-          ],
+          create: imageRows.map((url, idx) => ({
+            url,
+            position: idx,
+            altEn: nameEn,
+            altFr: nameFr || nameEn,
+          })),
         },
         variants: {
           create: ["XS", "S", "M", "L", "XL", "XXL"].map((sz) => ({

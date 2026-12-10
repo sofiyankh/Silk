@@ -11,12 +11,12 @@ export default function AddressesPage() {
   const [submitting, setSubmitting] = useState(false);
 
   const [form, setForm] = useState({
-    fullName: "Sofiene Kh",
-    phone: "+216 98 123 456",
+    fullName: "",
+    phone: "",
     line1: "",
-    city: "Tunis",
+    city: "",
     governorate: "Tunis",
-    postalCode: "1000",
+    postalCode: "",
     isDefault: false,
   });
 

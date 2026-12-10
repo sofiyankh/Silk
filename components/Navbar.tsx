@@ -8,7 +8,13 @@ import { Search, ShoppingBag, Menu, X } from "@/components/icons";
 import { useCart } from "@/lib/cart-context";
 import { useLang } from "@/lib/i18n";
 
-export function Navbar() {
+export function Navbar({
+  studioEnabled = true,
+  collectionsEnabled = true,
+}: {
+  studioEnabled?: boolean;
+  collectionsEnabled?: boolean;
+}) {
   const pathname = usePathname();
   const isStudio = pathname.startsWith("/studio");
   const { itemCount, setIsCartDrawerOpen } = useCart();
@@ -23,7 +29,7 @@ export function Navbar() {
         <div
           dir="ltr"
           className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between relative ${
-            isStudio ? "h-[84px] lg:h-[104px]" : "h-20"
+            isStudio ? "h-20 lg:h-24" : "h-20"
           }`}
         >
           {/* Left: Brand Logo */}
@@ -35,39 +41,21 @@ export function Navbar() {
             >
               {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
             </button>
-            <Link
-              href="/"
-              className={
-                isStudio
-                  ? "flex flex-col items-center justify-center gap-1"
-                  : "flex flex-col items-start justify-center"
-              }
-            >
-              <div
-                className={
-                  isStudio
-                    ? "relative h-10 w-[70px] sm:h-[52px] sm:w-[90px] lg:h-[60px] lg:w-[104px]"
-                    : "relative h-14 w-[170px] sm:h-20 sm:w-[280px] lg:h-28 lg:w-[416px] max-w-[48vw] sm:max-w-none"
-                }
-              >
+            <Link href="/" className="flex flex-col items-start justify-center">
+              <div className="relative h-14 w-[170px] sm:h-20 sm:w-[280px] lg:h-28 lg:w-[416px] max-w-[48vw] sm:max-w-none">
                 <Image
-                  src={
-                    isStudio
-                      ? "/brand/logo/silk-logo-black-trimmed.webp"
-                      : "/brand/logo/silk-logo-black-480w.webp"
-                  }
+                  src="/brand/logo/silk-logo-black-480w.webp"
                   alt="Silk Logo"
                   fill
-                  sizes={isStudio ? "104px" : "(max-width: 640px) 170px, (max-width: 1024px) 280px, 416px"}
-                  className={
-                    isStudio ? "object-contain object-center" : "object-contain object-left"
-                  }
+                  sizes="(max-width: 640px) 170px, (max-width: 1024px) 280px, 416px"
+                  className="object-contain object-left"
                   priority
                 />
               </div>
               {isStudio && (
                 <span
-                  className="text-sm sm:text-base text-silk-black leading-none whitespace-nowrap"
+                  dir="ltr"
+                  className="text-sm sm:text-base lg:text-lg text-silk-black leading-none -mt-3 sm:-mt-5 lg:-mt-7 pl-2 whitespace-nowrap"
                   style={{ fontFamily: "var(--font-handwritten), cursive" }}
                 >
                   Studio Design
@@ -85,20 +73,24 @@ export function Navbar() {
             >
               {t("Shop")}
             </Link>
-            <Link
-              href="/collections"
-              dir="auto"
-              className="hover:text-silk-black transition-colors relative after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-[1.5px] after:bg-silk-black hover:after:w-full after:transition-all"
-            >
-              {t("Collections")}
-            </Link>
-            <Link
-              href="/studio"
-              dir="auto"
-              className="hover:text-silk-black transition-colors relative after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-[1.5px] after:bg-silk-black hover:after:w-full after:transition-all"
-            >
-              {t("Studio 3D")}
-            </Link>
+            {collectionsEnabled && (
+              <Link
+                href="/collections"
+                dir="auto"
+                className="hover:text-silk-black transition-colors relative after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-[1.5px] after:bg-silk-black hover:after:w-full after:transition-all"
+              >
+                {t("Collections")}
+              </Link>
+            )}
+            {studioEnabled && (
+              <Link
+                href="/studio"
+                dir="auto"
+                className="hover:text-silk-black transition-colors relative after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-[1.5px] after:bg-silk-black hover:after:w-full after:transition-all"
+              >
+                {t("Studio 3D")}
+              </Link>
+            )}
             <Link
               href="/about"
               dir="auto"
@@ -164,20 +156,24 @@ export function Navbar() {
             >
               {t("Shop All")}
             </Link>
-            <Link
-              href="/collections"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block text-silk-black hover:text-silk-grey"
-            >
-              {t("Collections")}
-            </Link>
-            <Link
-              href="/studio"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block text-silk-black hover:text-silk-grey"
-            >
-              {t("Studio 3D")}
-            </Link>
+            {collectionsEnabled && (
+              <Link
+                href="/collections"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block text-silk-black hover:text-silk-grey"
+              >
+                {t("Collections")}
+              </Link>
+            )}
+            {studioEnabled && (
+              <Link
+                href="/studio"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block text-silk-black hover:text-silk-grey"
+              >
+                {t("Studio 3D")}
+              </Link>
+            )}
             <Link
               href="/about"
               onClick={() => setMobileMenuOpen(false)}

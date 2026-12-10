@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useLang } from "@/lib/i18n";
 
-export function Footer() {
+export function Footer({ collectionsEnabled = true }: { collectionsEnabled?: boolean }) {
   const { t } = useLang();
   return (
     <footer className="bg-silk-bg border-t border-silk-border pt-16 pb-12 text-silk-charcoal">
@@ -59,11 +59,13 @@ export function Footer() {
                   {t("Hoodies")}
                 </Link>
               </li>
-              <li>
-                <Link href="/collections" className="hover:text-silk-black transition-colors">
-                  {t("Collections")}
-                </Link>
-              </li>
+              {collectionsEnabled && (
+                <li>
+                  <Link href="/collections" className="hover:text-silk-black transition-colors">
+                    {t("Collections")}
+                  </Link>
+                </li>
+              )}
               <li>
                 <Link href="/shop?filter=new" className="hover:text-silk-black transition-colors">
                   {t("New Arrivals")}

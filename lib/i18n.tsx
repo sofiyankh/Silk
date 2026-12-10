@@ -15,11 +15,11 @@ const TN_MAP: Record<string, string> = {
   Shop: "المنتجات",
   "Shop All": "كل المنتجات",
   Collections: "المجموعات",
-  "Studio 3D": "موديل 3D",
+  "Studio 3D": "مودالك 3D",
   Studio: "الستوديو",
   "Studio Design": "ستوديو التصميم",
-  About: "علينا",
-  Contact: "تواصل معانا",
+  About: "احنا شكون",
+  Contact: "كلمنا",
   Home: "الرئيسية",
   Search: "لوّج",
   Cart: "القفة",
@@ -62,7 +62,7 @@ const TN_MAP: Record<string, string> = {
   Accessories: "إكسسوارات",
   "New Arrivals": "وصلو جدد",
   "Customer Service": "خدمة الحرفاء",
-  "Contact Us": "تواصل معانا",
+  "Contact Us": "كلمنا",
   "Cash on Delivery (COD)": "الخلاص كي يوصلك (COD)",
   "Payment at doorstep in TND": "الخلاص على الباب بالدينار التونسي",
   "Brand Philosophy": "فلسفة الماركة",
@@ -92,9 +92,9 @@ const TN_MAP: Record<string, string> = {
   "Spring / Summer 2026": "ربيع / صيف 2026",
   "Botanical Series": "سلسلة النباتات",
   "More Than Just": "أكثر من مجرد",
-  Clothes: "حوايج",
+  Clothes: "دبش",
   "Streetwear for a different generation. Oversized 450GSM cotton silhouettes layered with hand-illustrated cherry blossoms and delicate butterfly artwork.":
-    "ستريت وير لجيل جديد. قصّات واسعة من قطن 450 غرام، مزينة بزهور الساكورا والفراشات مرسومين باليد.",
+    "ستريت وير لجيل جديد. قصّات واسعة من قطن 450 غرام، مزينة بزهور الساكورا والفراشات بطباعة عالية الجودة.",
   "Shop Now": "إشري توّا",
   "Ambient Video": "فيديو",
   "Switch to Photo": "بدّل للتصويرة",
@@ -128,8 +128,8 @@ const TN_MAP: Record<string, string> = {
   "Brand Manifesto": "مانيفستو الماركة",
   "Art In Every Detail.": "الفن في كل تفصيلة.",
   "Oversized Silhouettes.": "قصّات واسعة.",
-  "Silk was founded at the crossroads of contemporary urban streetwear culture and traditional oriental botanical fine art. Each garment is constructed from 450GSM brushed organic cotton, offering substantial drape and luxurious comfort, finished with intricate embroidery and high-density screenprints that tell a story.":
-    "SILK تولدت من لقاء ثقافة الستريت وير العصرية مع الفن النباتي الشرقي. كل قطعة معمولة من قطن عضوي 450 غرام، مريحة وثقيلة، ومزينة بتطريز وطبعة عالية الجودة تحكي حكاية.",
+  "Silk was founded at the crossroads of contemporary urban streetwear culture and traditional oriental botanical fine art. Each garment is constructed from 450GSM brushed organic cotton, offering substantial drape and luxurious comfort, finished with high-definition DTF graphic prints that tell a story.":
+    "SILK تولدت من لقاء ثقافة الستريت وير العصرية مع الفن النباتي الشرقي. كل قطعة معمولة من قطن عضوي 450 غرام، مريحة وثقيلة، ومزينة بطباعة DTF عالية الجودة تحكي حكاية.",
   "GSM Cotton": "غرام قطن",
   "Organic Fleece": "فليس عضوي",
   "Cash Delivery": "الخلاص عند التسليم",
@@ -196,8 +196,8 @@ const TN_MAP: Record<string, string> = {
   "Size & Fit": "القياس والقصة",
   "Shipping & Returns": "التوصيل والإرجاع",
   "• 450GSM custom heavy terry organic fleece.": "• فليس تيري عضوي ثقيل 450 غرام.",
-  "• Intricate front, sleeve and back botanical print and needle embroidery.":
-    "• طبعة وتطريز نباتي متقن في القدّام، اليدين والتّالي.",
+  "• High-definition front, sleeve and back botanical DTF graphic print.":
+    "• طباعة نباتية عالية الجودة في القدّام، اليدين والتّالي.",
   "• Double-layered hood with metallic aglets on heavy drawcords.":
     "• كابّ بطبقتين مع رؤوس معدنية في الخيوط.",
   "• Kangaroo pocket with reinforced bar-tack stitching.":
@@ -229,19 +229,19 @@ const TN_MAP: Record<string, string> = {
   "Spring cherry blossom branches trailing along the shoulders and hood":
     "أغصان الساكورا الربيعية على الكتافين والكابّ",
   "Midnight Floral Collection": "مجموعة النباتات الليلية",
-  "Azure and cobalt petal embroidery contrasting deep black cotton":
-    "تطريز أزرق سماوي وكوبالت على قطن أسود غامق",
+  "Azure and cobalt petal DTF graphic print contrasting deep black cotton":
+    "طباعة أزرق سماوي وكوبالت على قطن أسود غامق",
   "Delicate metamorphosis across heavyweight 450GSM cream fleece":
     "تحوّل رقيق على فليس كريمي ثقيل 450 غرام",
   "Interactive Capsule Showroom • 2026 Archive": "معرض المجموعات التفاعلي • أرشيف 2026",
   "The Silk Collection Rail": "رفّ مجموعات SILK",
-  "Interact directly with each capsule silhouette. Sway the hangers, rotate to inspect rear embroideries, or tap any hoodie for 3D inspection.":
-    "تفاعل مباشرة مع كل قطعة. حرّك العلاقات، دوّر باش تشوف التطريز من ورا، ولا اضغط على أي كابيشون باش تشوفو 3D.",
+  "Interact directly with each capsule silhouette. Sway the hangers, rotate to inspect rear DTF graphics, or tap any hoodie for 3D inspection.":
+    "تفاعل مباشرة مع كل قطعة. حرّك العلاقات، دوّر باش تشوف الطباعة من ورا، ولا اضغط على أي كابيشون باش تشوفو 3D.",
   "Explore Capsules Below": "شوف المجموعات للتحت",
   "Curated Capsules": "مجموعات مختارة",
   "Seasonal Archive Series": "سلسلة أرشيف المواسم",
-  "Each capsule explores an exclusive dialogue between delicate botanical needlework and heavyweight 450GSM relaxed street cuts.":
-    "كل مجموعة فيها حوار بين التطريز النباتي الرقيق والقصّات الواسعة من قطن 450 غرام.",
+  "Each capsule explores an exclusive dialogue between high-definition botanical DTF print and heavyweight 450GSM relaxed street cuts.":
+    "كل مجموعة فيها حوار بين الطباعة النباتية المتقنة والقصّات الواسعة من قطن 450 غرام.",
   "Capsule Series": "سلسلة المجموعة",
   "Explore Capsule": "شوف المجموعة",
   "Capsule Archive": "أرشيف المجموعة",
@@ -334,17 +334,17 @@ const TN_MAP: Record<string, string> = {
   // ---------- About ----------
   "The Silk Story": "حكاية SILK",
   "More than just clothes. An artistic streetwear dialogue between Mediterranean craftsmanship and Japanese botanical discipline.":
-    "أكثر من مجرد حوايج. حوار فني بين الصنعة المتوسطية والفن النباتي الياباني.",
+    "أكثر من مجرد دبش. حوار فني بين الصنعة المتوسطية والفن النباتي الياباني.",
   "Substantial Silhouettes": "قصّات ثقيلة",
   "We reject lightweight, fast-fashion disposability. Every Silk hoodie starts with custom-developed 450GSM organic brushed cotton fleece, providing an architectural drop and a heavy, protective drape that retains its structure over years of wear.":
-    "ما نحبّوش الحوايج الخفيفة اللي تتكسر بسرعة. كل كابيشون SILK معمول من فليس قطن عضوي 450 غرام، يعطي طيحة قوية وقصّة تحافظ على شكلها لسنين.",
+    "ما نحبّوش الدبش الخفيفة اللي تتكسر بسرعة. كل كابيشون SILK معمول من فليس قطن عضوي 450 غرام، يعطي طيحة قوية وقصّة تحافظ على شكلها لسنين.",
   "The relaxed, drop-shoulder silhouette ensures unrestricted movement and an effortless, contemporary street presence.":
     "القصّة الواسعة والكتافين الطايحين يعطيو حرية في الحركة وحضور عصري ساهل.",
   "Botanical Fine Art": "فن نباتي",
   "Our artwork explores nature's fragility. Rather than loud graphic logos, Silk incorporates trailing sakura blossoms, songbirds on flowering branches, and intricate monarch butterflies.":
     "رسوماتنا تحكي على رقّة الطبيعة. بدل شعارات كبيرة، SILK فيها أغصان ساكورا، عصافير على الأزهار، وفراشات ملكية متقنة.",
-  "Each illustration is applied using a blend of high-density pigment screen-printing and tactile embroidery, celebrating the touch of the needle and thread.":
-    "كل رسمة تتطبق بطبعة عالية الكثافة وتطريز محسوس، باش نحتفلو بلمسة الإبرة والخيط.",
+  "Each illustration is applied using high-density DTF graphic printing, celebrating crisp botanical detail on heavyweight fleece.":
+    "كل رسمة تتطبق بطبعة عالية الكثافة بتفاصيل واضحة وجودة عالية.",
   "Direct To Your Door Across Tunisia": "مباشرة لباب دارك في كل تونس",
   "We offer direct express Cash on Delivery (COD) service nationwide. Inspect your garment, feel the 450GSM weight in your hands, and pay in cash upon arrival.":
     "نوفرو خدمة توصيل سريع والخلاص عند التسليم في كل الولايات. شوف القطعة، حسّ بثقل 450 غرام، وخلص كاش كي توصلك.",
@@ -352,7 +352,7 @@ const TN_MAP: Record<string, string> = {
 
   // ---------- Contact ----------
   "Customer Care": "رعاية الحرفاء",
-  "Get In Touch": "تواصل معانا",
+  "Get In Touch": "كلمنا",
   "Questions regarding size choices, shipping status, or wholesale inquiries? Our concierge team is here to assist you.":
     "عندك سؤال على القياس، حالة التوصيل، ولا طلب بالجملة؟ فريقنا موجود يعاونك.",
   "Direct Inquiries": "تواصل مباشر",
@@ -378,9 +378,9 @@ const TN_MAP: Record<string, string> = {
   "Frictionless Guest Checkout": "طلب ساهل بلا حساب",
   "Guest Orders Only": "طلبات بلا حساب",
   "Silk does not require customer accounts or passwords. Simply add items to your cart and proceed directly to checkout. Your orders are confirmed via SMS/WhatsApp.":
-    "SILK ما تحتاجش حساب ولا كلمة سر. زيد الحوايج للقفة وكمّل الطلب مباشرة. نأكدو الطلب بالإس إم إس ولا واتساب.",
+    "SILK ما تحتاجش حساب ولا كلمة سر. زيد الدبش للقفة وكمّل الطلب مباشرة. نأكدو الطلب بالإس إم إس ولا واتساب.",
   "Go to Shop / Catalog": "روح للمنتجات",
-  "Need help with a previous order? Contact us on": "تحتاج مساعدة في طلب قديم؟ تواصل معانا على",
+  "Need help with a previous order? Contact us on": "تحتاج مساعدة في طلب قديم؟ كلمنا على",
   "Customer Support": "دعم الحرفاء",
   "Direct Guest Checkout Active": "الطلب مباشر بلا حساب",
   "No Account Needed": "ما تحتاجش حساب",
@@ -402,10 +402,10 @@ const TN_MAP: Record<string, string> = {
   "Return Home": "رجّع للرئيسية",
 
   // ---------- Rail showcase ----------
-  "Physical Garment Rail • Interactive Capsule": "رفّ الحوايج • مجموعات تفاعلية",
-  "The Silk Physical Rail": "رفّ SILK الحقيقي",
+  "Physical Garment Rail • Interactive Capsule": "رفّ الدبش • كبسولة تفاعلية",
+  "The Silk Physical Rail": "رفّ الدبش متاع SILK",
   "Drag to sway the garments, swipe to rotate angles, or tap any piece to open full 3D inspection.":
-    "إسحب باش تحرّك الحوايج، سوّب باش تدوّر الزاوية، ولا إضغط على قطعة باش تشوفها 3D.",
+    "اسحب باش تحرّك الدبش، اسوايب باش تدوّر الزاوية، ولا اضغط على قطعة باش تشوفها 3D.",
   "Explore Entire Catalog": "شوف كل المنتجات",
   "450 GSM Organic Cotton": "قطن عضوي 450 غرام",
   "Heavyweight Fleece": "فليس ثقيل",
@@ -434,8 +434,8 @@ const TN_MAP: Record<string, string> = {
   // ---------- Studio ----------
   "Active Piece": "القطعة",
   "Pattern Review": "موديل 2D",
-  "Live 3D Stage": "موديل 3D",
-  "3D Hoodie Model": "موديل 3D",
+  "Live 3D Stage": "مودالك 3D",
+  "3D Hoodie Model": "مودالك 3D",
   "Stitched 2D Hoodie": "موديل 2D",
   "Front panel": "القدّام",
   "Back panel": "التّالي",
@@ -444,7 +444,7 @@ const TN_MAP: Record<string, string> = {
   "R. Sleeve": "اليد اليمين",
   "L. Sleeve": "اليد اليسار",
   "2D Stitched": "موديل 2D",
-  "3D Hoodie": "موديل 3D",
+  "3D Hoodie": "مودالك 3D",
   Previous: "إرجع",
   Next: "كمّل",
   Edit: "بدّل",
@@ -465,7 +465,17 @@ const TN_MAP: Record<string, string> = {
   "Welcome to SILK Design Studio": "مرحبا بيك في ستوديو SILK",
   "SILK Atelier": "ورشة SILK",
   "See 2D Hoodie": "موديل 2D",
-  "See 3D Hoodie": "موديل 3D",
+  "See 3D Hoodie": "مودالك 3D",
+  "Custom Artwork": "تصميم عادي",
+  "Couples Collage": "كولاج كوبل",
+  "Front & Back Only": "القدّام والتّالي برك",
+  "Select Collage Template": "إختار قالب الكولاج",
+  "Upload 4 Photos": "حط 4 تصاور",
+  "Apply Collage": "ركّب الكولاج",
+  "Rendering Collage...": "قاعد يركّب في الكولاج...",
+  "Search templates...": "لوّج على قالب...",
+  "No templates match": "ما فماش قالب بالاسم هذا",
+  "Photo": "تصويرة",
   "Add Artwork": "زيد تصويرة",
   "Choose Image": "إختار تصويرة",
   "Drag PNG / JPG / SVG here. Transparent PNG works best.": "حط تصويرة PNG / JPG / SVG لهنا.",
@@ -536,14 +546,14 @@ const TN_MAP: Record<string, string> = {
   "Show cm measurements": "ورّي القياسات بالصم",
   "Download 2D PNG": "تيليشارجي تصويرة 2D",
   "Export Project (.json)": "تيليشارجي المشروع (.json)",
-  "Open 3D Hoodie Model": "شوف الموديل 3D",
+  "Open 3D Hoodie Model": "شوف المودالك 3D",
   "Finish & Order (89 TND)": "كمّل و اطلب (89 دينار)",
   "Saving Design...": "قاعد يسجّل...",
   "Tools & Art": "الأدوات والتصاور",
   "Size & Adjust": "القياس والتعديل",
   Order: "أطلب",
   "Drag to orbit 360° · Scroll to zoom · Right-drag to pan": "دوّر بيدك 360° · قرّب وبعد · حرّك",
-  "Loading 3D Hoodie Model...": "قاعد يحضّر الموديل 3D...",
+  "Loading 3D Hoodie Model...": "قاعد يحضّر المودالك 3D...",
   "Initializing 3D Studio...": "قاعد يحضّر الستوديو 3D...",
   "Start Designing": "إبدأ صمّم",
   Arrange: "ترتيب",
@@ -555,9 +565,9 @@ const TN_MAP: Record<string, string> = {
   "View Silhouette & Order": "شوف القطعة و أطلب",
   "Photoshoot Model": "صورة الموديل",
   "450 GSM Heavyweight Fleece Edition": "إصدار فليس ثقيل 450 غرام",
-  "Archival DTF & Needlework": "طبعة DTF وتطريز",
+  "Archival DTF Print": "طباعة DTF عالية الجودة",
   "Original Botanical Master Artwork": "الرسم النباتي الأصلي",
-  "Clothing rail": "رفّ الحوايج",
+  "Clothing rail": "رفّ الدبش",
   Close: "سكّر",
   "Crop Artwork": "قصّ التصويرة",
   "Layer:": "الطبقة:",
@@ -591,7 +601,7 @@ const TN_MAP: Record<string, string> = {
   "FRONT HALF": "نص القدّام",
   "BACK HALF": "نص التّالي",
   "Design your custom 450GSM hoodie piece-by-piece in real centimeters, then preview it live on the 3D GLB model.":
-    "صمّم كابيشون 450 غرام قطعة بقطعة بالصم الحقيقي، وبعد شوفو مباشرة على الموديل 3D.",
+    "صمّم كابيشون 450 غرام قطعة بقطعة بالصم الحقيقي، وبعد شوفو مباشرة على المودالك 3D.",
   "1. Pick Size & Add Artwork:": "1. إختار القياس وزيد تصويرة:",
   "Choose M–XL and drop any transparent PNG, add Arabic/Latin text, or pick a built-in SILK DTF artwork.":
     "إختار من M لـ XL وحط تصويرة PNG شفافة، ولا زيد كلام عربي/لاتيني، ولا إختار رسمة SILK جاهزة.",
@@ -599,7 +609,7 @@ const TN_MAP: Record<string, string> = {
   "Drag, resize, rotate, or type exact centimeter dimensions and compare with A4 / credit card overlays.":
     "إسحب، كبّر، دوّر، ولا أكتب القياس بالصم وقارن مع ورقة A4 ولا كارطة بنكية.",
   "3. Inspect in 2D & 3D:": "3. شوف في 2D و 3D:",
-  "Check the stitched flat pattern and orbit the live 3D": "شوف الموديل 2D المخيّط ودوّر الموديل 3D",
+  "Check the stitched flat pattern and orbit the live 3D": "شوف الموديل 2D المخيّط ودوّر المودالك 3D",
   "model.": "مباشرة.",
   Undone: "تراجعنا",
   "Artwork added. Drag handles to transform.": "التصويرة تزادت. إسحب المقابض باش تبدّلها.",

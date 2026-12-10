@@ -1,7 +1,6 @@
 export type PanelKey = "front" | "back" | "right" | "left" | "pocket";
 export type ShapeKey = "front" | "back" | "sleeve" | "pocket";
 export type SizeKey = "M" | "L" | "XL";
-export type RefKey = "none" | "card" | "phone" | "a5" | "a4" | "a3";
 
 export interface ArtworkLayer {
   id: number;
@@ -124,14 +123,6 @@ export function transformDesignDimensions(
   };
 }
 
-export const REFERENCE_OBJECTS: Record<Exclude<RefKey, "none">, [string, number, number]> = {
-  card: ["Credit card", 5.4, 8.56],
-  phone: ["Smartphone", 7.1, 14.7],
-  a5: ["A5 page", 14.8, 21],
-  a4: ["A4 sheet", 21, 29.7],
-  a3: ["A3 sheet", 29.7, 42],
-};
-
 export const PANEL_META: Record<
   PanelKey,
   {
@@ -236,20 +227,4 @@ export function isDarkHex(hex: string): boolean {
   return (0.299 * r + 0.587 * g + 0.114 * b) / 255 < 0.4;
 }
 
-export function compareWithReference(w: number, h: number): string {
-  const a = [Math.max(w, h), Math.min(w, h)];
-  let best: [string, number, number] | null = null;
-  let bs = 1e9;
-  Object.values(REFERENCE_OBJECTS).forEach(([name, rw, rh]) => {
-    const s = Math.abs(Math.log(a[0] / rh)) + Math.abs(Math.log(a[1] / rw));
-    if (s < bs) {
-      bs = s;
-      best = [name, rw, rh];
-    }
-  });
-  if (best && bs <= 0.9) {
-    const [name, rw, rh] = best;
-    return `About the size of ${/^[AEIOU]/i.test(name) ? "an" : "a"} ${name} (${rw} × ${rh} cm).`;
-  }
-  return w * h > 29.7 * 42 ? "Larger than an A3 sheet." : "Smaller than a credit card.";
-}
+

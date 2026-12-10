@@ -3,8 +3,11 @@ import { Users, Mail, Phone, ShoppingBag } from "@/components/icons";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/money";
 import { AdminDbError } from "@/components/AdminDbError";
+import { AdminPagination } from "@/components/AdminPagination";
 
 export const revalidate = 0;
+
+const PAGE_SIZE = 20;
 
 interface ClientSummary {
   name: string;
@@ -17,7 +20,12 @@ interface ClientSummary {
   lastOrderDate: string;
 }
 
-export default async function AdminCustomersPage() {
+export default async function AdminCustomersPage({
+  searchParams,
+}: {
+  searchParams?: { page?: string };
+}) {
+  const currentPage = Math.max(1, Number(searchParams?.page) || 1);
   let orders: any[] = [];
   try {
     orders = await db.order.findMany({
@@ -64,6 +72,10 @@ export default async function AdminCustomersPage() {
   }
 
   const clients = Array.from(clientsMap.values());
+  const pagedClients = clients.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE
+  );
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
@@ -115,14 +127,14 @@ export default async function AdminCustomersPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#242424]">
-              {clients.length === 0 ? (
+              {pagedClients.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-8 text-center text-[#666666]">
                     No client command orders recorded yet.
                   </td>
                 </tr>
               ) : (
-                clients.map((c, idx) => (
+                pagedClients.map((c, idx) => (
                   <tr key={idx} className="hover:bg-[#1f1f1f] transition">
                     <td className="py-3 px-4">
                       <span className="font-semibold text-white block">{c.name || "Client"}</span>
@@ -161,6 +173,13 @@ export default async function AdminCustomersPage() {
           </table>
         </div>
       </div>
+
+      <AdminPagination
+        currentPage={currentPage}
+        totalItems={clients.length}
+        pageSize={PAGE_SIZE}
+        basePath="/admin/customers"
+      />
     </div>
   );
 }

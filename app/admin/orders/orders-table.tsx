@@ -92,7 +92,9 @@ export function OrdersTable({ initialOrders }: { initialOrders: any[] }) {
                 <th className="py-3 px-4">Phone / City</th>
                 <th className="py-3 px-4">Total</th>
                 <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4 text-right">Actions</th>
+                <th className="py-3 px-4 text-right sticky right-0 bg-[#1d1d1d] z-10 shadow-[-8px_0_12px_-8px_rgba(0,0,0,0.9)]">
+                  Actions
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#242424]">
@@ -102,7 +104,7 @@ export function OrdersTable({ initialOrders }: { initialOrders: any[] }) {
                 return (
                   <React.Fragment key={ord.id}>
                     <tr
-                      className="hover:bg-[#1f1f1f] transition cursor-pointer"
+                      className="group hover:bg-[#1f1f1f] transition cursor-pointer"
                       onClick={() => setExpandedId(isExpanded ? null : ord.id)}
                     >
                       <td className="py-3 px-4 font-mono font-bold text-white">
@@ -133,7 +135,10 @@ export function OrdersTable({ initialOrders }: { initialOrders: any[] }) {
                           {ord.status}
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-right" onClick={(e) => e.stopPropagation()}>
+                      <td
+                        className="py-3 px-4 text-right sticky right-0 bg-[#181818] group-hover:bg-[#1f1f1f] z-10 shadow-[-8px_0_12px_-8px_rgba(0,0,0,0.9)]"
+                        onClick={(e) => e.stopPropagation()}
+                      >
                         <div className="flex items-center justify-end gap-1.5">
                           {ord.status === "PENDING" && (
                             <button

@@ -5,14 +5,13 @@ import Link from "next/link";
 import ClothingRailHero, { RailGarment } from "./ClothingRailHero";
 import { ArrowRight } from "@/components/icons";
 import { useLang } from "@/lib/i18n";
-import { getOptimizedSrc } from "@/lib/image-variants";
 
-const SILK_RAIL_ITEMS: RailGarment[] = [
+export const SILK_RAIL_ITEMS: RailGarment[] = [
   {
     id: "butterfly-hoodie",
     name: "Butterfly Cream 450GSM Hoodie",
     description:
-      "Heavyweight organic fleece engineered with intricate high-density botanical butterfly needlework across chest and sleeves.",
+      "Heavyweight organic fleece engineered with high-definition botanical butterfly DTF graphic print across chest and sleeves.",
     kind: "hoodie",
     color: "#F0EBE2",
     trim: "#C9BBA7",
@@ -114,6 +113,8 @@ export interface SilkRailShowcaseProps {
   items?: RailGarment[];
   products?: any[];
   action?: React.ReactNode;
+  /** "overlay" renders the rail as a translucent layer on top of a background (e.g. the hero video). */
+  variant?: "section" | "overlay";
 }
 
 export function buildRailItems(products: any[], defaultItems = SILK_RAIL_ITEMS): RailGarment[] {
@@ -121,50 +122,39 @@ export function buildRailItems(products: any[], defaultItems = SILK_RAIL_ITEMS):
 
   const published = products.filter((p) => p.isPublished);
 
+  // The rails only obligate drop pieces: a product hangs on the rail only when it
+  // carries a drop id (products outside the drops stay in the shop grid only).
+  const dropProducts = published.filter((p) => p.dropId);
   const railItems: RailGarment[] = [];
-  // For each default verified rail garment, only include it if its product is published in DB
-  for (const item of defaultItems) {
-    const productSlug = item.href?.replace("/product/", "");
-    const product = published.find((p) => p.slug === productSlug);
-    if (product) {
-      railItems.push({
-        ...item,
-        name: product.nameEn || item.name,
-        description: product.descriptionEn || item.description,
-        tag: `${Math.round(product.basePriceMillimes / 1000)} TND`,
-        // Verified transparent cutout sprites: only override if explicit railImage exists
-        image: (product as any).railImage || item.image,
-        backImage: (product as any).railBackImage || item.backImage,
-        editorialImage: (product as any).editorialImageUrl || item.editorialImage || product.images?.[0]?.url,
-        bgImage: (product as any).designArtworkUrl || item.bgImage || product.images?.[2]?.url || product.images?.[0]?.url,
-      });
-    }
+
+  for (const p of dropProducts) {
+    const images = [...(p.images || [])].sort(
+      (a: any, b: any) => (a.position ?? 0) - (b.position ?? 0)
+    );
+    // A drop product always carries its 2 rail cutouts (front + back).
+    const railImage = p.railImage || images[0]?.url || "";
+    const railBackImage = p.railBackImage || railImage;
+
+    railItems.push({
+      id: p.slug,
+      name: p.nameEn,
+      description: p.descriptionEn,
+      kind: "hoodie",
+      color: p.variants?.[0]?.colorHex || "#151515",
+      trim: "#242424",
+      tag: `${Math.round(p.basePriceMillimes / 1000)} TND`,
+      details: ["450 GSM Heavy Fleece", "Exclusive Silk Edition", "Oversized Fit"],
+      href: `/product/${p.slug}`,
+      image: railImage,
+      backImage: railBackImage,
+      editorialImage: images[1]?.url || railImage,
+      bgImage: images[2]?.url || images[1]?.url || railImage,
+    });
   }
 
-  // ONLY add custom products if they have an EXPLICIT transparent rail cutout sprite (railImage)!
-  // Photoshoot model photos (p.images[0].url) must NEVER be hung on the rail!
-  for (const p of published) {
-    const isAlreadyOnRail = railItems.some((r) => r.href === `/product/${p.slug}`);
-    if (!isAlreadyOnRail && (p as any).railImage) {
-      railItems.push({
-        id: p.slug,
-        name: p.nameEn,
-        description: p.descriptionEn,
-        kind: "hoodie",
-        color: p.variants?.[0]?.colorHex || "#151515",
-        trim: "#242424",
-        tag: `${Math.round(p.basePriceMillimes / 1000)} TND`,
-        details: ["450 GSM Heavy Fleece", "Exclusive Silk Edition", "Oversized Fit"],
-        href: `/product/${p.slug}`,
-        image: (p as any).railImage,
-        backImage: (p as any).railBackImage || (p as any).railImage,
-        editorialImage: (p as any).editorialImageUrl || p.images?.[0]?.url,
-        bgImage: (p as any).designArtworkUrl || p.images?.[2]?.url || p.images?.[0]?.url,
-      });
-    }
-  }
-
-  return railItems;
+  // No product is assigned to a drop yet: keep the curated rail instead of
+  // rendering nothing at all.
+  return railItems.length > 0 ? railItems : defaultItems;
 }
 
 export function SilkRailShowcase({
@@ -175,9 +165,10 @@ export function SilkRailShowcase({
   items = SILK_RAIL_ITEMS,
   products,
   action,
+  variant = "section",
 }: SilkRailShowcaseProps) {
   const { t } = useLang();
-  const [activeIdx, setActiveIdx] = React.useState<number | null>(0);
+  const [, setActiveIdx] = React.useState<number | null>(0);
   const displayItems = React.useMemo(() => {
     if (products) {
       return buildRailItems(products, items);
@@ -190,57 +181,33 @@ export function SilkRailShowcase({
   }
 
   return (
-    <section className={`relative overflow-hidden py-12 md:py-16 border-y border-silk-border bg-gradient-to-b from-silk-bg via-silk-cream/20 to-silk-bg ${className}`}>
-      {/* Full-Section Ambient Design Artwork across entire screen width & height */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden flex items-center justify-center">
-        {displayItems.map((item, idx) => {
-          const isSelected = (activeIdx ?? 0) === idx;
-          const bgUrl = item.bgImage || item.editorialImage || item.image;
-          if (!bgUrl || !isSelected) return null;
-          return (
-            <div
-              key={item.id}
-              className="absolute inset-0 flex items-center justify-center transition-all duration-700 ease-out opacity-25 dark:opacity-35 scale-100"
-            >
-              <img
-                src={getOptimizedSrc(bgUrl, 800)}
-                alt=""
-                loading="lazy"
-                decoding="async"
-                width={800}
-                height={800}
-                className="w-full h-full object-contain object-center scale-[1.35] drop-shadow-[0_20px_48px_rgba(0,0,0,0.16)] filter saturate-[1.05] contrast-[1.08]"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-silk-bg/50 via-transparent to-silk-bg/50" />
-              <div className="absolute inset-0 bg-gradient-to-r from-silk-bg/35 via-transparent to-silk-bg/35" />
-            </div>
-          );
-        })}
-      </div>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section
+      className={`relative overflow-hidden bg-transparent ${variant === "overlay" ? "rail-on-video" : "py-12 md:py-16"}`}
+    >
         <ClothingRailHero
           items={displayItems}
           eyebrow={t(eyebrow)}
           heading={t(heading)}
           caption={t(caption)}
           hanger="matte"
+          headerBelow={variant === "overlay"}
           autoplay={true}
           interval={3400}
           onActiveChange={setActiveIdx}
           action={
-            action || (
-              <Link
-                href="/shop"
-                className="inline-flex items-center gap-2 bg-silk-black text-white hover:bg-black px-6 py-3 text-xs uppercase tracking-[0.2em] font-semibold transition-all hover:scale-[1.02] active:scale-[0.98]"
-              >
-                <span>{t("Explore Entire Catalog")}</span>
-                <ArrowRight size={14} />
-              </Link>
-            )
+            variant === "overlay"
+              ? undefined
+              : action || (
+                  <Link
+                    href="/shop"
+                    className="inline-flex items-center gap-2 bg-silk-black text-white hover:bg-black px-6 py-3 text-xs uppercase tracking-[0.2em] font-semibold transition-all hover:scale-[1.02] active:scale-[0.98]"
+                  >
+                    <span>{t("Explore Entire Catalog")}</span>
+                    <ArrowRight size={14} />
+                  </Link>
+                )
           }
         />
-      </div>
     </section>
   );
 }

@@ -7,10 +7,16 @@ import { withRetry } from "@/lib/with-retry";
 import { SilkRailShowcase } from "@/components/SilkRailShowcase";
 import { Trans } from "@/lib/i18n";
 import { getOptimizedSrc } from "@/lib/image-variants";
+import { getPublicStorefrontSettings } from "@/lib/storefront-settings";
+import { CollectionsClosed } from "@/components/CollectionsClosed";
 
 export const revalidate = 60;
 
 export default async function CollectionsPage() {
+  // Admin → Settings can switch the collections page off entirely.
+  const { collectionsEnabled } = await getPublicStorefrontSettings();
+  if (!collectionsEnabled) return <CollectionsClosed />;
+
   const products = await withRetry(() =>
     db.product.findMany({
       where: { isPublished: true },
@@ -39,7 +45,7 @@ export default async function CollectionsPage() {
     {
       slug: "floral",
       title: "Midnight Floral Collection",
-      subtitle: "Azure and cobalt petal embroidery contrasting deep black cotton",
+      subtitle: "Azure and cobalt petal DTF graphic print contrasting deep black cotton",
       image: "/brand/models/editorial/blue-floral-model-back.png",
       hoodieSlug: "blue-floral-hoodie",
     },
@@ -59,7 +65,7 @@ export default async function CollectionsPage() {
         products={products}
         eyebrow="Interactive Capsule Showroom • 2026 Archive"
         heading="The Silk Collection Rail"
-        caption="Interact directly with each capsule silhouette. Sway the hangers, rotate to inspect rear embroideries, or tap any hoodie for 3D inspection."
+        caption="Interact directly with each capsule silhouette. Sway the hangers, rotate to inspect rear DTF graphics, or tap any hoodie for 3D inspection."
         className="border-y border-silk-border bg-transparent"
         action={
           <a
@@ -85,7 +91,7 @@ export default async function CollectionsPage() {
           </div>
           <p className="text-xs sm:text-sm text-silk-grey max-w-md">
             <Trans>
-              Each capsule explores an exclusive dialogue between delicate botanical needlework and
+              Each capsule explores an exclusive dialogue between high-definition botanical DTF print and
               heavyweight 450GSM relaxed street cuts.
             </Trans>
           </p>

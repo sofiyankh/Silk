@@ -7,6 +7,8 @@ import { withRetry } from "@/lib/with-retry";
 import { ProductCard } from "@/components/ProductCard";
 import { Trans } from "@/lib/i18n";
 import { getOptimizedSrc } from "@/lib/image-variants";
+import { getPublicStorefrontSettings } from "@/lib/storefront-settings";
+import { CollectionsClosed } from "@/components/CollectionsClosed";
 
 export const revalidate = 60;
 
@@ -18,6 +20,10 @@ interface CollectionDetailPageProps {
 
 export default async function CollectionDetailPage({ params }: CollectionDetailPageProps) {
   const { slug } = params;
+
+  // Admin → Settings can switch the collections archive off entirely.
+  const { collectionsEnabled } = await getPublicStorefrontSettings();
+  if (!collectionsEnabled) return <CollectionsClosed />;
 
   const collectionInfoMap: Record<string, any> = {
     signature: {
@@ -54,7 +60,11 @@ export default async function CollectionDetailPage({ params }: CollectionDetailP
   const products = await withRetry(() =>
     db.product.findMany({
       where: {
-        slug: { in: info.productSlugs },
+        OR: [
+          { slug: { in: info.productSlugs } },
+          // Products assigned to this collection from the admin panel
+          { collectionName: { equals: slug, mode: "insensitive" } },
+        ],
       },
       include: {
         images: { orderBy: { position: "asc" } },

@@ -36,9 +36,13 @@ import { Trans, useLang } from "@/lib/i18n";
 import { GARMENT_COLORS } from "@/lib/garment-colors";
 import { AddTextModal, CropArtworkModal, RotationScale } from "./StudioModals";
 import {
+  COLLAGE_TEMPLATES,
+  CollageTemplate,
+  renderCollageToDataUrl,
+} from "@/lib/collage-templates";
+import {
   ArtworkLayer,
   clamp,
-  compareWithReference,
   CUFF_CM,
   fmtCm,
   GARMENT_SWATCHES,
@@ -54,8 +58,6 @@ import {
   pieceCm,
   POCKET_AT,
   POSITION_PRESETS,
-  REFERENCE_OBJECTS,
-  RefKey,
   RIB_CM,
   SHAPES,
   SIZE_CHART,
@@ -226,7 +228,6 @@ export function SilkStudioClient() {
   const [tool, setTool] = useState<"move" | "hand">("move");
   const [garmentColor, setGarmentColor] = useState<string>("#F2F2F2");
   const [sizeKey, setSizeKey] = useState<SizeKey>("M");
-  const [refKey, setRefKey] = useState<RefKey>("none");
   const [pvView, setPvView] = useState<"front" | "back">("front");
   const [pvStyle, setPvStyle] = useState<"open" | "closed">("open");
   const [mobileDrawer, setMobileDrawer] = useState<"none" | "left" | "right">("none");
@@ -245,6 +246,20 @@ export function SilkStudioClient() {
   const [isRotating, setIsRotating] = useState(false);
   const [addingToCart, setAddingToCart] = useState(false);
   const [autoUpscale, setAutoUpscale] = useState(false);
+  const [studioMode, setStudioMode] = useState<"custom" | "collage">("custom");
+  const [collageTemplates, setCollageTemplates] = useState<CollageTemplate[]>(COLLAGE_TEMPLATES);
+  const [templatePreviews, setTemplatePreviews] = useState<Record<string, string>>({});
+  const [templateSearch, setTemplateSearch] = useState("");
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string>(
+    COLLAGE_TEMPLATES[0]?.id || "couples-4-editorial"
+  );
+  const [collagePhotos, setCollagePhotos] = useState<Array<string | null>>([
+    null,
+    null,
+    null,
+    null,
+  ]);
+  const [renderingCollage, setRenderingCollage] = useState(false);
 
   const nextLayerIdRef = useRef(1);
   const srcRegistryRef = useRef<Map<number, string>>(new Map());
@@ -479,6 +494,107 @@ export function SilkStudioClient() {
     },
     [activeKey, pushHistory, showToast, sizeKey]
   );
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/collage-templates")
+      .then((r) => r.json())
+      .then((data) => {
+        if (!cancelled && Array.isArray(data?.templates) && data.templates.length > 0) {
+          setCollageTemplates(data.templates);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (studioMode !== "collage") return;
+    let cancelled = false;
+    (async () => {
+      const next: Record<string, string> = {};
+      for (const tpl of collageTemplates) {
+        if (templatePreviews[tpl.id]) {
+          next[tpl.id] = templatePreviews[tpl.id];
+          continue;
+        }
+        try {
+          next[tpl.id] = await renderCollageToDataUrl(tpl, []);
+        } catch {}
+      }
+      if (!cancelled) setTemplatePreviews((prev) => ({ ...prev, ...next }));
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [collageTemplates, studioMode]);
+
+  const filteredTemplates = useMemo(() => {
+    const q = templateSearch.trim().toLowerCase();
+    if (!q) return collageTemplates;
+    return collageTemplates.filter(
+      (tpl) =>
+        tpl.name.toLowerCase().includes(q) ||
+        tpl.nameTn.toLowerCase().includes(q) ||
+        tpl.description.toLowerCase().includes(q) ||
+        tpl.id.toLowerCase().includes(q)
+    );
+  }, [collageTemplates, templateSearch]);
+
+  const activeTemplate = useMemo(
+    () =>
+      collageTemplates.find((tpl) => tpl.id === selectedTemplateId) ||
+      collageTemplates[0] ||
+      COLLAGE_TEMPLATES[0],
+    [collageTemplates, selectedTemplateId]
+  );
+
+  const visiblePanelOrder: PanelKey[] = useMemo(
+    () => (studioMode === "collage" ? ["front", "back"] : PANEL_ORDER),
+    [studioMode]
+  );
+
+  const handleCollageSlotFile = useCallback(
+    (slotIdx: number, files: FileList | null) => {
+      if (!files || files.length === 0) return;
+      const list = Array.from(files);
+      list.slice(0, activeTemplate.photoCount - slotIdx).forEach((file, offset) => {
+        if (!file.type.startsWith("image/")) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (typeof reader.result === "string") {
+            setCollagePhotos((prev) => {
+              const next = [...prev];
+              next[slotIdx + offset] = reader.result as string;
+              return next;
+            });
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+    },
+    [activeTemplate.photoCount]
+  );
+
+  const handleApplyCollage = async () => {
+    if (!activeTemplate) return;
+    const filled = collagePhotos.filter(Boolean).length;
+    if (filled === 0) {
+      showToast("Upload at least 1 photo for the collage.");
+      return;
+    }
+    setRenderingCollage(true);
+    try {
+      const dataUrl = await renderCollageToDataUrl(activeTemplate, collagePhotos);
+      addImageSource(dataUrl, activeTemplate.name);
+    } catch {
+      showToast("Could not render collage template.");
+    } finally {
+      setRenderingCollage(false);
+    }
+  };
 
   const handleFiles = useCallback(
     (files: FileList | File[]) => {
@@ -1574,7 +1690,7 @@ export function SilkStudioClient() {
   const selCx = selectedLayer ? ((selectedLayer.x - 50) / 100) * pieceW : 0;
 
   return (
-    <div className="h-[calc(100dvh-85px)] lg:h-[calc(100vh-105px)] min-h-0 overflow-hidden bg-silk-bg text-silk-black flex flex-col relative">
+    <div className="h-[calc(100dvh-5rem)] lg:h-[calc(100vh-98px)] min-h-0 overflow-hidden bg-silk-bg text-silk-black flex flex-col relative">
       {/* Hidden SVG clipPaths for 2D Pattern Pieces */}
       <svg width="0" height="0" className="absolute pointer-events-none" aria-hidden="true">
         <defs>
@@ -1632,7 +1748,170 @@ export function SilkStudioClient() {
 
           {!inAnyPreview ? (
             <>
-              {/* 1. Upload Artwork */}
+              {/* Studio Mode Switcher: Custom Artwork vs Couples Collage (Front & Back Only) */}
+              <div className="border-t border-silk-border pt-3 space-y-1.5">
+                <div className="grid grid-cols-2 gap-1 bg-silk-bg p-1 border border-silk-border rounded-sm">
+                  <button
+                    type="button"
+                    onClick={() => setStudioMode("custom")}
+                    className={`py-1.5 px-2 text-[10.5px] uppercase tracking-wider font-semibold rounded-sm transition ${
+                      studioMode === "custom"
+                        ? "bg-silk-black text-white"
+                        : "text-silk-charcoal hover:text-silk-black"
+                    }`}
+                  >
+                    {t("Custom Artwork")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStudioMode("collage");
+                      if (step === 2 || step === 3) goToStep(0);
+                    }}
+                    className={`py-1.5 px-2 text-[10.5px] uppercase tracking-wider font-semibold rounded-sm transition ${
+                      studioMode === "collage"
+                        ? "bg-silk-black text-white border-b-2 border-[#22C55E]"
+                        : "text-silk-charcoal hover:text-silk-black"
+                    }`}
+                  >
+                    {t("Couples Collage")}
+                  </button>
+                </div>
+                {studioMode === "collage" && (
+                  <p className="text-[10.5px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-1 rounded-sm">
+                    {t("Front & Back Only")}
+                  </p>
+                )}
+              </div>
+
+              {studioMode === "collage" ? (
+                /* Couples Collage Template + N-Photo Uploader */
+                <div className="border-t border-silk-border pt-3 space-y-3">
+                  <h3 className="text-xs uppercase tracking-[0.14em] font-semibold flex items-center gap-2">
+                    <span className="w-5 h-5 rounded-full bg-silk-black text-white grid place-items-center text-[10px]">
+                      1
+                    </span>
+                    <span>{t("Select Collage Template")}</span>
+                  </h3>
+
+                  <input
+                    type="search"
+                    value={templateSearch}
+                    onChange={(e) => setTemplateSearch(e.target.value)}
+                    placeholder={t("Search templates...")}
+                    className="w-full border border-silk-border bg-silk-bg px-2.5 py-1.5 text-xs text-silk-black focus:outline-none focus:border-silk-black rounded-sm"
+                  />
+
+                  <div className="grid grid-cols-2 gap-1.5 max-h-56 overflow-y-auto pr-0.5">
+                    {filteredTemplates.length === 0 ? (
+                      <p className="col-span-2 text-center text-[11px] text-silk-grey py-3">
+                        {t("No templates match")}
+                      </p>
+                    ) : (
+                      filteredTemplates.map((tpl) => (
+                        <button
+                          key={tpl.id}
+                          type="button"
+                          onClick={() => {
+                            setSelectedTemplateId(tpl.id);
+                            setCollagePhotos((prev) =>
+                              Array.from({ length: tpl.photoCount }, (_, i) => prev[i] ?? null)
+                            );
+                          }}
+                          className={`text-left p-1.5 border rounded-sm transition flex flex-col gap-1 ${
+                            activeTemplate.id === tpl.id
+                              ? "border-silk-black ring-1 ring-[#22C55E] bg-silk-cream/60"
+                              : "border-silk-border bg-silk-bg hover:border-silk-black"
+                          }`}
+                        >
+                          <div className="aspect-[6/7] w-full bg-[#eae6df] overflow-hidden flex items-center justify-center rounded-[2px]">
+                            {templatePreviews[tpl.id] ? (
+                              <img
+                                src={templatePreviews[tpl.id]}
+                                alt={tpl.name}
+                                className="w-full h-full object-contain"
+                              />
+                            ) : (
+                              <span className="text-[10px] text-silk-grey">{tpl.photoCount}×</span>
+                            )}
+                          </div>
+                          <div className="text-[10.5px] font-semibold text-silk-black truncate w-full">
+                            {lang === "tn" ? tpl.nameTn : tpl.name}
+                          </div>
+                          <div className="text-[9.5px] text-silk-grey">
+                            {tpl.photoCount} {t("Photo")}
+                          </div>
+                        </button>
+                      ))
+                    )}
+                  </div>
+
+                  {/* N Photo Slots (4 photos for current template) */}
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10.5px] uppercase tracking-wider font-semibold text-silk-grey">
+                        {t("Photo")} ({activeTemplate.photoCount})
+                      </span>
+                      <label className="text-[10.5px] underline cursor-pointer text-silk-black font-semibold">
+                        <span>+ Multi</span>
+                        <input
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp"
+                          multiple
+                          hidden
+                          onChange={(e) => {
+                            handleCollageSlotFile(0, e.target.files);
+                            e.target.value = "";
+                          }}
+                        />
+                      </label>
+                    </div>
+                    <div className={`grid gap-1.5 ${activeTemplate.photoCount > 4 ? "grid-cols-3" : "grid-cols-2"}`}>
+                      {Array.from({ length: activeTemplate.photoCount }).map((_, idx) => {
+                        const src = collagePhotos[idx];
+                        return (
+                          <label
+                            key={idx}
+                            className="relative aspect-square border border-dashed border-silk-border bg-silk-bg hover:border-silk-black flex flex-col items-center justify-center cursor-pointer overflow-hidden rounded-sm transition"
+                          >
+                            {src ? (
+                              <img
+                                src={src}
+                                alt={`Collage slot ${idx + 1}`}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <span className="text-[10.5px] text-silk-grey font-medium">
+                                + {t("Photo")} {idx + 1}
+                              </span>
+                            )}
+                            <input
+                              type="file"
+                              accept="image/png,image/jpeg,image/webp"
+                              hidden
+                              onChange={(e) => {
+                                handleCollageSlotFile(idx, e.target.files);
+                                e.target.value = "";
+                              }}
+                            />
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={renderingCollage}
+                    onClick={handleApplyCollage}
+                    className="w-full inline-flex items-center justify-center gap-2 bg-[#22C55E] text-black px-4 py-2.5 text-xs uppercase tracking-[0.14em] font-bold rounded-sm hover:bg-[#16A34A] active:scale-[0.98] disabled:opacity-50 transition-all"
+                  >
+                    <IconPhotoPlus size={15} />
+                    <span>{renderingCollage ? t("Rendering Collage...") : t("Apply Collage")}</span>
+                  </button>
+                </div>
+              ) : (
+              /* 1. Standard Upload Artwork */
               <div className="border-t border-silk-border pt-4 space-y-3">
                 <h3 className="text-xs uppercase tracking-[0.16em] font-semibold flex items-center gap-2">
                   <span className="w-5 h-5 rounded-full bg-silk-black text-white grid place-items-center text-[10px]">
@@ -1693,6 +1972,7 @@ export function SilkStudioClient() {
                   />
                 </div>
               </div>
+              )}
 
               {/* 2. Tools */}
               <div className="border-t border-silk-border pt-4 space-y-2.5">
@@ -1819,7 +2099,7 @@ export function SilkStudioClient() {
           <div className="bg-silk-surface border border-silk-border rounded-sm overflow-hidden">
             <div className="px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
               <nav className="flex flex-wrap items-center gap-1.5" aria-label={t("Garment pieces")}>
-                {PANEL_ORDER.map((k, idx) => {
+                {visiblePanelOrder.map((k, idx) => {
                   const done = panels[k].layers.length > 0;
                   const active = step === idx;
                   const isSuggestedNext =
@@ -2228,23 +2508,6 @@ export function SilkStudioClient() {
                   </div>
                 )}
 
-                {/* Reference object overlay */}
-                {refKey !== "none" && (
-                  <div
-                    className="absolute left-1/2 top-[46%] -translate-x-1/2 -translate-y-1/2 border-2 border-dashed border-[#d9480f] bg-[#d9480f]/10 z-[4] pointer-events-none grid place-items-center"
-                    style={{
-                      width: `${(REFERENCE_OBJECTS[refKey][1] / pieceW) * 100}%`,
-                      height: `${(REFERENCE_OBJECTS[refKey][2] / pieceH) * 100}%`,
-                    }}
-                  >
-                    <span className="text-[10px] font-bold text-[#d9480f] bg-white/90 px-1.5 py-0.5 text-center">
-                      {REFERENCE_OBJECTS[refKey][0]}
-                      <br />
-                      {REFERENCE_OBJECTS[refKey][1]} × {REFERENCE_OBJECTS[refKey][2]} cm
-                    </span>
-                  </div>
-                )}
-
                 {/* Empty CTA */}
                 {activeLayers.length === 0 && (
                   <button
@@ -2295,7 +2558,10 @@ export function SilkStudioClient() {
             <button
               type="button"
               disabled={step === 0}
-              onClick={() => goToStep((step - 1) as StudioStep)}
+              onClick={() => {
+                if (studioMode === "collage" && step === 4) goToStep(1);
+                else goToStep((step - 1) as StudioStep);
+              }}
               className="inline-flex items-center gap-1.5 px-4 py-2 text-xs uppercase tracking-wider border border-silk-border bg-silk-surface text-silk-black hover:border-silk-black disabled:opacity-40 disabled:cursor-not-allowed transition"
             >
               <IconArrowLeft size={14} />
@@ -2306,12 +2572,13 @@ export function SilkStudioClient() {
                 ? `${t("3D Hoodie")} · ${t("Size")} ${sizeKey}`
                 : in2DPreview
                 ? `${t("2D Stitched")} · ${t("Size")} ${sizeKey}`
-                : `${step + 1}/4 · ${t(activeMeta.title)}`}
+                : `${step + 1}/${visiblePanelOrder.length} · ${t(activeMeta.title)}`}
             </span>
             <button
               type="button"
               onClick={() => {
-                if (step < 5) goToStep((step + 1) as StudioStep);
+                if (studioMode === "collage" && step === 1) goToStep(4);
+                else if (step < 5) goToStep((step + 1) as StudioStep);
                 else exportProjectJson();
               }}
               className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs uppercase tracking-wider bg-silk-black text-white rounded-sm hover:bg-black active:scale-[0.98] transition-all ${
@@ -2321,12 +2588,14 @@ export function SilkStudioClient() {
               }`}
             >
               <span>
-                {step < 3
+                {studioMode === "collage" && step === 1
+                  ? t("See 2D Hoodie")
+                  : step < 3
                   ? `${t("Next")}: ${t(PANEL_META[PANEL_ORDER[step + 1]].short)}`
                   : step === 3
-                  ? "2D Stitched"
+                  ? t("2D Stitched")
                   : step === 4
-                  ? "View 3D Hoodie"
+                  ? t("See 3D Hoodie")
                   : "Export JSON"}
               </span>
               <IconArrowRight
@@ -2426,19 +2695,6 @@ export function SilkStudioClient() {
                 className="accent-[#22C55E]"
               />
             </label>
-            <select
-              aria-label={t("Compare with real object")}
-              value={refKey}
-              onChange={(e) => setRefKey(e.target.value as RefKey)}
-              className="w-full border border-silk-border bg-silk-bg px-2 py-1 text-[11px] text-silk-black"
-            >
-              <option value="none">{t("Compare: None")}</option>
-              <option value="card">{t("Credit card (8.6 × 5.4 cm)")}</option>
-              <option value="phone">{t("Smartphone (7.1 × 14.7 cm)")}</option>
-              <option value="a5">{t("A5 page (14.8 × 21 cm)")}</option>
-              <option value="a4">{t("A4 sheet (21 × 29.7 cm)")}</option>
-              <option value="a3">{t("A3 sheet (29.7 × 42 cm)")}</option>
-            </select>
           </div>
 
           {/* Garment Color */}
@@ -2549,11 +2805,6 @@ export function SilkStudioClient() {
                     />
                   </div>
                 </div>
-                <p className="text-[10.5px] bg-silk-bg border border-silk-border px-2 py-1 text-silk-charcoal truncate" title={selectedLayer ? compareWithReference(selW, selH) : ""}>
-                  {selectedLayer
-                    ? compareWithReference(selW, selH)
-                    : t("Select an artwork to see cm comparison.")}
-                </p>
               </div>
 
               {/* Adjust Selected */}
@@ -2837,7 +3088,7 @@ export function SilkStudioClient() {
               <div className="p-3 bg-silk-bg border border-silk-border">
                 <strong>{t("2. Transform in Real cm:")}</strong>{" "}
                 {t(
-                  "Drag, resize, rotate, or type exact centimeter dimensions and compare with A4 / credit card overlays."
+                  "Drag, resize, rotate, or type exact centimeter dimensions."
                 )}
               </div>
               <div className="p-3 bg-silk-bg border border-silk-border">

@@ -26,7 +26,7 @@ export default async function AdminSettingsPage() {
             Store Parameters & Logistics
           </h1>
           <p className="text-xs text-[#888888] mt-0.5">
-            Configure flat COD rates, free shipping thresholds and concierge contact
+            Configure studio access, brand launch countdown, shipping and concierge contact
           </p>
         </div>
       </div>

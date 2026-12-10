@@ -185,7 +185,6 @@ export function AdminLoginClient({
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@silk.com"
                 className="w-full bg-[#1c1c1c] border border-[#2e2e2e] rounded px-3.5 py-2.5 text-white focus:outline-none focus:border-[#666666] tracking-wide"
               />
             </div>

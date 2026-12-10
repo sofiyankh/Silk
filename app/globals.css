@@ -126,9 +126,22 @@ body {
     overflow: hidden !important;
 }
 
-/* Tunisian Darja mode: Arabic-first typography */
+/* Load provided arslan_wessam_b Arabic typeface */
+@font-face {
+  font-family: "arslan_wessam_b";
+  src: url("/fonts/arslan_wessam_b.ttf") format("truetype");
+  font-display: swap;
+}
+
+/* Tunisian Darja mode: readable Cairo for body/subtitles/data, arslan_wessam_b for titles only */
 [data-lang="tn"] {
-  font-family: "Segoe UI", "Noto Sans Arabic", "Noto Kufi Arabic", Tahoma, Arial, sans-serif;
+  font-family: var(--font-arabic), "Segoe UI", "Noto Sans Arabic", Tahoma, Arial, sans-serif;
+}
+
+[data-lang="tn"] h1,
+[data-lang="tn"] h2,
+[data-lang="tn"] .font-arabic-title {
+  font-family: "arslan_wessam_b", var(--font-arabic), sans-serif;
 }
 
 /* Prevent Tailwind letter-spacing utilities from breaking Arabic ligatures */
@@ -141,4 +154,23 @@ body {
 [data-lang="tn"] bdi,
 [data-lang="tn"] .ltr-token {
   unicode-bidi: isolate;
+}
+
+/* Garment rail layered on top of the hero video: the rail keeps a transparent
+   background, so its inner chrome has to flip to a light-on-video treatment. */
+.rail-on-video header p {
+  color: rgba(255, 255, 255, 0.68);
+}
+.rail-on-video header h2 {
+  color: #ffffff;
+}
+.rail-on-video [role="group"] > button[aria-current] {
+  background-color: rgba(255, 255, 255, 0.35);
+}
+.rail-on-video [role="group"] > button[aria-current="true"] {
+  background-color: #ffffff;
+}
+/* The mockup hangs the pieces straight on the video, with no bar drawn. */
+.rail-on-video [data-rail] {
+  display: none;
 }

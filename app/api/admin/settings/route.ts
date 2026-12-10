@@ -15,6 +15,9 @@ export async function POST(req: Request) {
     }
 
     try {
+      // The root layout reads these switches (launch gate, studio link), so
+      // every cached page must be rebuilt for a toggle to take effect.
+      revalidatePath("/", "layout");
       revalidatePath("/");
       revalidatePath("/shop");
       revalidatePath("/collections");

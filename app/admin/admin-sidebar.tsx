@@ -14,6 +14,7 @@ import {
   LogOut,
   ExternalLink,
   Menu,
+  Sparkles,
   X,
 } from "@/components/icons";
 
@@ -21,7 +22,7 @@ interface AdminSidebarProps {
   adminEmail?: string;
 }
 
-export function AdminSidebar({ adminEmail = "admin@silk.com" }: AdminSidebarProps) {
+export function AdminSidebar({ adminEmail = "" }: AdminSidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -32,6 +33,8 @@ export function AdminSidebar({ adminEmail = "admin@silk.com" }: AdminSidebarProp
     { label: "Products", href: "/admin/products", icon: Package },
     { label: "Orders", href: "/admin/orders", icon: ShoppingBag },
     { label: "Customers", href: "/admin/customers", icon: Users },
+    { label: "Drops", href: "/admin/drops", icon: Sparkles },
+    { label: "Templates", href: "/admin/templates", icon: Tag },
     { label: "Discounts", href: "/admin/discounts", icon: Tag },
     { label: "Settings", href: "/admin/settings", icon: Settings },
   ];

@@ -7,7 +7,7 @@ import { ArrowRight } from "@/components/icons";
 import { useLang } from "@/lib/i18n";
 import gsap from "gsap";
 
-export function HeroSection() {
+export function HeroSection({ children }: { children?: React.ReactNode }) {
   const { t } = useLang();
   const [useVideoBg, setUseVideoBg] = useState(true);
   const [canLoadVideo, setCanLoadVideo] = useState(false);
@@ -100,7 +100,7 @@ export function HeroSection() {
   return (
     <section
       ref={containerRef}
-      className="relative w-full h-[85vh] min-h-[580px] max-h-[860px] overflow-hidden bg-silk-black text-white flex items-center"
+      className="relative w-full overflow-hidden lg:min-h-[640px] bg-silk-black text-white"
     >
       {/* Background layer: Either ambient animated video or editorial image */}
       {useVideoBg ? (
@@ -112,9 +112,7 @@ export function HeroSection() {
             priority
             fetchPriority="high"
             sizes="100vw"
-            className={`object-cover filter saturate-110 transition-opacity duration-700 ${
-              videoReady ? "opacity-0 pointer-events-none" : "opacity-60"
-            }`}
+            className={`object-cover filter saturate-110 transition-opacity duration-700 ${videoReady ? "opacity-0 pointer-events-none" : "opacity-60"}`}
           />
           {canLoadVideo && (
             <video
@@ -126,9 +124,7 @@ export function HeroSection() {
               preload="none"
               poster="/videos/sakura-ambient-poster.webp"
               onCanPlay={() => setVideoReady(true)}
-              className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${
-                videoReady ? "opacity-60" : "opacity-0"
-              }`}
+              className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${videoReady ? "opacity-60" : "opacity-0"}`}
             >
               <source src="/videos/sakura-ambient.mp4" type="video/mp4" />
             </video>
@@ -145,13 +141,14 @@ export function HeroSection() {
         />
       )}
 
-      {/* Atmospheric gradient overlay */}
-      <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/45 to-transparent" />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/35" />
+      {/* Gradient overlay behind content */}
+      <div className="hidden lg:block absolute inset-0 bg-gradient-to-r from-black/85 via-black/45 to-transparent pointer-events-none" />
+      <div className="hidden lg:block absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/35 pointer-events-none" />
 
-      {/* Hero Content */}
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full z-10 flex flex-col justify-center">
-        <div className="max-w-2xl space-y-6">
+      {/* Side-by-side Hero Content: Text + Interactive Garment Rail */}
+      <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 items-center gap-8 min-h-[580px] lg:min-h-[640px]">
+        {/* Hero Text & CTAs */}
+        <div className="lg:col-span-5 space-y-6">
           <div
             ref={badgeRef}
             className="inline-flex items-center gap-2 px-3 py-1 border border-white/20 bg-white/5 backdrop-blur-sm text-[11px] uppercase tracking-[0.25em] text-white/90"
@@ -163,7 +160,7 @@ export function HeroSection() {
 
           <h1
             ref={headingRef}
-            className="text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight uppercase leading-[0.95] text-white"
+            className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight uppercase leading-[1.02] text-white"
           >
             {t("More Than Just")} <br />
             <span className="font-light italic text-white/90">{t("Clothes")}.</span>
@@ -194,6 +191,11 @@ export function HeroSection() {
               <span>{t("Collections")}</span>
             </Link>
           </div>
+        </div>
+
+        {/* Interactive Garment Rail alongside Hero Text */}
+        <div className="lg:col-span-7 w-full">
+          {children}
         </div>
       </div>
 

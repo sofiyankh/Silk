@@ -21,7 +21,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   return (
     <div className="min-h-screen bg-[#121212] text-[#f0f0f0] flex flex-col md:flex-row antialiased">
-      <AdminSidebar adminEmail={verified.email || "admin@silk.com"} />
+      <AdminSidebar adminEmail={verified.email || ""} />
       <main className="flex-1 bg-[#121212] p-4 sm:p-8 lg:p-10 overflow-y-auto min-w-0">
         {children}
       </main>

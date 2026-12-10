@@ -49,6 +49,12 @@ model Product {
   isPublished       Boolean           @default(true)
   isFeatured        Boolean           @default(false)
   isNew             Boolean           @default(false)
+  // Drop / collection membership. A product with a dropId belongs to a drop
+  // (the rail), has 2 rail cutout images and 3 shop model images.
+  dropId            String?
+  collectionName    String?
+  railImage         String?
+  railBackImage     String?
   images            ProductImage[]
   spinFrames        SpinFrame[]
   variants          Variant[]
@@ -208,6 +214,23 @@ model OrderStatusEvent {
 model Setting {
   key   String @id
   value String
+}
+
+// A capsule release. Each drop can own its own countdown page HTML and the
+// popup ad card shown on the storefront while the countdown is running.
+model Drop {
+  id         String    @id @default(cuid())
+  slug       String    @unique
+  title      String    @default("")
+  enabled    Boolean   @default(false)
+  blurUntilLaunch Boolean @default(false)
+  targetAt   DateTime?
+  html       String?
+  popupTitle String?
+  popupText  String?
+  popupImage String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
 }
 
 model LoginAttempt {

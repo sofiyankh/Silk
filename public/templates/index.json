@@ -1,0 +1,18 @@
+{
+  "templates": [
+    {
+      "id": "launch-noir",
+      "name": "Noir — full-screen launch",
+      "kind": "launch",
+      "file": "/templates/launch-page.html",
+      "description": "Dark centered stage, handwritten logo, four-unit countdown. Reloads the shop at zero."
+    },
+    {
+      "id": "drop-editorial",
+      "name": "Editorial — cream drop page",
+      "kind": "drop",
+      "file": "/templates/drop-countdown.html",
+      "description": "Cream split layout with artwork panel; the timer turns into a shop CTA at zero."
+    }
+  ]
+}

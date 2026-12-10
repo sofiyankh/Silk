@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Script from "next/script";
-import { Caveat } from "next/font/google";
+import { Cairo, Caveat } from "next/font/google";
 import "./globals.css";
 import { StorefrontShell } from "@/components/StorefrontShell";
+import { getPublicStorefrontSettings } from "@/lib/storefront-settings";
 
 const caveat = Caveat({
   subsets: ["latin"],
@@ -10,20 +11,31 @@ const caveat = Caveat({
   variable: "--font-handwritten",
 });
 
+const cairo = Cairo({
+  subsets: ["arabic", "latin"],
+  weight: ["400", "600", "700", "800", "900"],
+  variable: "--font-arabic",
+});
+
 export const metadata: Metadata = {
   title: "SILK — Artistic Streetwear Label",
   description: "Official store of Silk. Premium oversized streetwear hoodies with delicate botanical illustrations.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  // Read the launch switches on the server so the gate (or the shop) is part
+  // of the first HTML paint. Deciding this in the browser let the storefront
+  // render first and then flash away once the settings arrived.
+  const storefrontSettings = await getPublicStorefrontSettings();
+
   return (
-    <html lang="ar-TN" dir="rtl" className={caveat.variable}>
+    <html lang="ar-TN" dir="rtl" className={`${caveat.variable} ${cairo.variable}`}>
       <body className="antialiased selection:bg-silk-black selection:text-white">
-        <StorefrontShell>{children}</StorefrontShell>
+        <StorefrontShell initialSettings={storefrontSettings}>{children}</StorefrontShell>
         <Script id="gebrush-ui" strategy="afterInteractive">
           {`(function () {
     function gebrush() {

@@ -4,17 +4,20 @@ import Image from "next/image";
 import { ArrowRight, Sparkles, ShieldCheck, Truck, RefreshCw } from "@/components/icons";
 import { db } from "@/lib/db";
 import { withRetry } from "@/lib/with-retry";
-import { HeroSection } from "@/components/HeroSection";
+import HeroCarousel360 from "@/components/HeroCarousel360";
 import { SilkRailShowcase } from "@/components/SilkRailShowcase";
 import { ProductCard } from "@/components/ProductCard";
 import { ScrollReveal } from "@/components/ScrollRevealSections";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import { Trans } from "@/lib/i18n";
 import { getOptimizedSrc } from "@/lib/image-variants";
+import { getPublicStorefrontSettings } from "@/lib/storefront-settings";
 
 export const revalidate = 60; // ISR 60s cache
 
 export default async function HomePage() {
+  const storefrontSettings = await getPublicStorefrontSettings();
+
   // Fetch featured products from the database
   const products = await withRetry(() =>
     db.product.findMany({
@@ -27,6 +30,15 @@ export default async function HomePage() {
       },
     })
   );
+
+  // The next switched-on drop, if any, is where the drop card should lead.
+  const nextDrop = await withRetry(() =>
+    db.drop.findFirst({
+      where: { enabled: true, targetAt: { gt: new Date() } },
+      orderBy: { targetAt: "asc" },
+      select: { slug: true, title: true },
+    })
+  ).catch(() => null);
 
   const featuredPieces = products.filter((p) => p.isFeatured);
   const displayPieces = (featuredPieces.length > 0 ? featuredPieces : products).slice(0, 6);
@@ -61,14 +73,43 @@ export default async function HomePage() {
 
   return (
     <div className="space-y-20 pb-20">
-      {/* 1. Hero Campaign Section with GSAP Kinetic Animation */}
-      <HeroSection />
+      {/* 1. Hero Campaign Section with 3D 360° Circular Clothing Rack */}
+      <HeroCarousel360
+        products={products}
+        collectionsEnabled={storefrontSettings.collectionsEnabled}
+      />
 
-      {/* 2. 21st.dev Interactive Physical Garment Rail Hero */}
-      <SilkRailShowcase products={products} />
-
-      {/* 3. Featured Collections (4 Cards as shown in UI Moodboard) */}
+      {/* 2b. Next Drop entry card — triggers the drop page */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <ScrollReveal y={20}>
+          <Link
+            href={nextDrop ? `/drop/${nextDrop.slug}` : "/drop"}
+            className="group relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5 overflow-hidden border border-silk-black bg-silk-black text-white px-6 py-8 sm:px-10 sm:py-10"
+          >
+            <div className="space-y-1.5">
+              <span className="block text-[10px] uppercase tracking-[0.3em] text-white/60">
+                <Trans>Drop Page</Trans>
+              </span>
+              <h2 className="text-xl sm:text-2xl font-bold uppercase tracking-tight">
+                {nextDrop?.title ? nextDrop.title : <Trans>The next Silk drop</Trans>}
+              </h2>
+              <p className="text-xs sm:text-sm text-white/60 max-w-md">
+                <Trans>
+                  Step inside the drop room — countdown, release rules and the capsule reveal.
+                </Trans>
+              </p>
+            </div>
+            <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest border border-white/30 px-4 py-2.5 group-hover:bg-white group-hover:text-silk-black transition-colors">
+              <Trans>Enter the drop</Trans>
+              <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
+            </span>
+          </Link>
+        </ScrollReveal>
+      </section>
+
+      {/* 3. Featured Collections (Only rendered when Collections are enabled in Admin) */}
+      {storefrontSettings.collectionsEnabled && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between mb-8">
           <div>
             <h2 className="text-sm font-bold tracking-[0.2em] uppercase text-silk-black">
@@ -119,7 +160,8 @@ export default async function HomePage() {
             ))}
           </div>
         </ScrollReveal>
-      </section>
+        </section>
+      )}
 
       {/* 3. Featured Pieces / Product Grid */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -177,7 +219,7 @@ export default async function HomePage() {
                     Silk was founded at the crossroads of contemporary urban streetwear culture and
                     traditional oriental botanical fine art. Each garment is constructed from 450GSM
                     brushed organic cotton, offering substantial drape and luxurious comfort, finished
-                    with intricate embroidery and high-density screenprints that tell a story.
+                    finished with high-definition DTF graphic prints that tell a story.
                   </Trans>
                 </p>
                 <div className="grid grid-cols-3 gap-4 pt-4 border-t border-silk-border">

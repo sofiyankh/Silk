@@ -58,6 +58,8 @@ export interface ClothingRailHeroProps extends React.ComponentProps<"section"> {
   /** Drawn hanger. Use "none" when your photos already include a hanger with its hook at the top. */
   hanger?: "wood" | "matte" | "none";
   labels?: ClothingRailHeroLabels;
+  /** When true, renders the header (eyebrow/heading/caption) below the rail instead of above */
+  headerBelow?: boolean;
   onOpenChange?: (index: number | null) => void;
   onActiveChange?: (index: number | null) => void;
 }
@@ -73,7 +75,7 @@ const GAP = 0.035;
 const MAX_H = 400;
 const MIN_WIDE_H = 200;
 const CAROUSEL_H = 340;
-const DEFAULT_LABELS: ClothingRailHeroLabels = { front: "Front", back: "Back", close: "Close", show: "Show" };
+export const DEFAULT_LABELS: ClothingRailHeroLabels = { front: "Front", back: "Back", close: "Close", show: "Show" };
 
 type Tone = { d: string; t: number };
 type Art = {
@@ -1063,83 +1065,11 @@ export function ClothingRailHero({
         </div>
       )}
 
-      {/* Interactive Tactile Info Card with Smooth Hover Animations */}
-      <div className="relative z-10 flex flex-col items-center gap-5 px-4 pb-10 pt-4 w-full max-w-2xl mx-auto">
-        <div
-          id={`${uid}-caption`}
-          aria-live="polite"
-          className="group/card relative w-full overflow-hidden rounded-2xl border border-border/80 bg-white dark:bg-card p-5 sm:p-6 shadow-[0_8px_32px_rgba(0,0,0,0.04)] transition-all duration-500 ease-out hover:border-foreground/35 hover:shadow-[0_16px_48px_rgba(0,0,0,0.08)] hover:-translate-y-1 text-center"
-        >
-          {/* Subtle ambient border aura on hover */}
-          <div className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 group-hover/card:opacity-100 transition-opacity duration-700 bg-gradient-to-r from-muted/40 via-muted/10 to-muted/40 -z-10" />
-
-          {/* Active Garment Index / Status Tag */}
-          <div className="flex items-center justify-center gap-2 mb-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-muted/60 text-[10px] font-mono tracking-[0.2em] uppercase text-muted-foreground group-hover/card:text-foreground transition-colors duration-300">
-              <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              {current
-                ? `${t("Capsule Piece")} ${String((active ?? 0) + 1).padStart(2, "0")} / ${String(count).padStart(2, "0")}`
-                : t("SILK ARCHIVE")}
-            </span>
-            {current?.tag && (
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-foreground text-background text-[10px] font-semibold tracking-wider">
-                {current.tag}
-              </span>
-            )}
-          </div>
-
-          {/* Title with Smooth Text Hover Reveal & Kinetic Underline */}
-          <div className="relative inline-block overflow-hidden py-0.5">
-            <h3
-              key={current?.id ?? "caption"}
-              className="text-base sm:text-xl font-bold uppercase tracking-wider text-foreground transition-all duration-500 ease-out group-hover/card:tracking-widest cursor-default"
-            >
-              {current ? current.name : caption}
-            </h3>
-            <span className="block h-0.5 w-0 bg-foreground transition-all duration-500 ease-out group-hover/card:w-full mx-auto" />
-          </div>
-
-          {/* Description Text with Smooth Hover Opacity and Reading Flow */}
-          {current?.description && (
-            <p
-              key={`${current.id}-d`}
-              className="mx-auto mt-2 max-w-lg text-xs sm:text-sm leading-relaxed text-muted-foreground transition-colors duration-300 group-hover/card:text-foreground"
-            >
-              {current.description}
-            </p>
-          )}
-
-          {/* Details / Specs Pills with Staggered Hover Effect */}
-          {current?.details && current.details.length > 0 && (
-            <div className="mt-3.5 flex flex-wrap items-center justify-center gap-1.5">
-              {current.details.map((detail, dIdx) => (
-                <span
-                  key={detail}
-                  className="rounded-full border border-border bg-muted/40 px-3 py-1 text-[11px] font-medium text-muted-foreground transition-all duration-300 group-hover/card:border-foreground/30 hover:!border-foreground hover:!bg-foreground hover:!text-background hover:!scale-105 cursor-default select-none"
-                  style={{ transitionDelay: `${dIdx * 35}ms` }}
-                >
-                  {t(detail)}
-                </span>
-              ))}
-            </div>
-          )}
-
-          {/* Micro Interaction Hint */}
-          <div className="mt-4 pt-3 border-t border-border/60 flex items-center justify-between text-[11px] text-muted-foreground group-hover/card:text-foreground transition-colors duration-300 px-1">
-            <span className="font-mono text-[10px] tracking-widest uppercase">{t("3D Physics Simulation")}</span>
-            <button
-              type="button"
-              onClick={() => { if (active !== null) open(active); }}
-              className="inline-flex items-center gap-1.5 font-semibold uppercase tracking-wider text-foreground hover:underline group-hover/card:translate-x-0.5 transition-transform"
-            >
-              <span>{t("Click piece to inspect in 3D")}</span>
-              <span aria-hidden="true" className="group-hover/card:translate-x-1 transition-transform">→</span>
-            </button>
-          </div>
+      {action && (
+        <div className="relative z-10 flex flex-col items-center gap-4 px-4 pb-6 pt-2 w-full max-w-2xl mx-auto">
+          {action}
         </div>
-
-        {action}
-      </div>
+      )}
 
       {openIndex !== null && items[openIndex] && (
         <Detail
@@ -1159,7 +1089,7 @@ export function ClothingRailHero({
   );
 }
 
-function Detail({ uid, item, index, total, hanger, labels, reduced, source, onLift, onClose }: {
+export function Detail({ uid, item, index, total, hanger, labels, reduced, source, onLift, onClose }: {
   uid: string;
   item: RailGarment;
   index: number;
@@ -1293,6 +1223,15 @@ function Detail({ uid, item, index, total, hanger, labels, reduced, source, onLi
           {(["front", "back"] as const).map((face) => (
             <div key={face} className="absolute inset-0 [backface-visibility:hidden]" style={{ transform: face === "back" ? "rotateY(180deg)" : undefined, ["--garment-color" as string]: color, ["--garment-under" as string]: mix(color, -0.42) }}>
               <Hanger uid={uid} side={face} kind={item.image ? null : kind} material={hanger} />
+              {item.tag && face === "front" && (
+                <div
+                  style={{ transform: "rotate(-12deg)" }}
+                  className="pointer-events-none absolute top-[24%] right-[22%] z-20 inline-flex items-center gap-1 rounded-[4px] bg-white/95 px-2.5 py-0.5 text-[11px] font-extrabold tracking-tight text-neutral-900 shadow-[0_6px_16px_rgba(0,0,0,0.45)] ring-1 ring-black/10"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-neutral-400 ring-1 ring-neutral-700" aria-hidden="true" />
+                  <span>{item.tag}</span>
+                </div>
+              )}
               {item.image
                 ? <Photo src={(face === "back" ? item.backImage : undefined) ?? item.image} alt={face === "front" ? item.name : ""} full={hanger === "none"} />
                 : <Fabric uid={uid} kind={kind} side={face} color={color} trim={trim} />}
@@ -1304,34 +1243,33 @@ function Detail({ uid, item, index, total, hanger, labels, reduced, source, onLi
   );
 
   return createPortal(
-    <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} className="fixed inset-0 z-50 flex items-start md:items-center justify-center overflow-y-auto p-4 sm:p-6 text-foreground" onKeyDown={onKeyDown}>
-      <div aria-hidden="true" className={`absolute inset-0 bg-[#F8F7F4] transition-opacity duration-300 motion-reduce:transition-none ${shown ? "opacity-100" : "opacity-0"}`} onClick={dismiss} />
-      <button ref={closeRef} type="button" onClick={dismiss} className={`fixed sm:absolute right-4 top-4 z-20 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium tracking-wide bg-white border border-silk-border text-silk-black shadow-sm outline-none transition-[opacity,color] duration-300 hover:bg-silk-cream focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none ${shown ? "opacity-100" : "opacity-0"}`}>
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} className="fixed inset-0 z-50 flex items-start md:items-center justify-center overflow-y-auto p-4 sm:p-6 text-white" onKeyDown={onKeyDown}>
+      <div aria-hidden="true" className={`absolute inset-0 bg-black/60 backdrop-blur-xl transition-opacity duration-300 motion-reduce:transition-none ${shown ? "opacity-100" : "opacity-0"}`} onClick={dismiss} />
+      <button ref={closeRef} type="button" onClick={dismiss} className={`fixed sm:absolute right-4 top-4 z-20 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium tracking-wide bg-white/10 backdrop-blur-md border border-white/20 text-white shadow-lg outline-none transition-all duration-300 hover:bg-white hover:text-black focus-visible:ring-2 focus-visible:ring-white motion-reduce:transition-none ${shown ? "opacity-100" : "opacity-0"}`}>
         {labels.close}
         <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M3 3l10 10M13 3L3 13" /></svg>
       </button>
-      <div className="relative grid w-full max-w-5xl items-center gap-8 md:gap-10 pt-12 sm:pt-10 pb-8 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] my-auto">
-        {stage}
-        <div className={`flex flex-col gap-4 text-center transition-[opacity,transform] delay-150 duration-500 motion-reduce:transition-none md:text-left bg-white border border-silk-border p-6 sm:p-7 rounded-2xl shadow-sm ${shown ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"}`}>
-          <p className="font-mono text-[11px] tracking-[0.2em] text-muted-foreground">{String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}</p>
-          <h3 id={titleId} className="text-2xl font-medium tracking-tight sm:text-3xl">{item.name}</h3>
-          {item.description && <p className="text-sm leading-relaxed text-muted-foreground">{item.description}</p>}
+      <div className="relative grid w-full max-w-5xl items-center gap-8 md:gap-10 pt-12 sm:pt-10 pb-8 md:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] my-auto">
+        <div className={`md:order-1 flex flex-col gap-4 text-center transition-[opacity,transform] delay-150 duration-500 motion-reduce:transition-none md:text-right bg-white/10 backdrop-blur-2xl border border-white/20 text-white p-6 sm:p-7 rounded-2xl shadow-[0_24px_80px_rgba(0,0,0,0.45)] ${shown ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"}`}>
+          <p className="font-mono text-[11px] tracking-[0.2em] text-white/60">{String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}</p>
+          <h3 id={titleId} className="text-2xl font-bold tracking-tight text-white sm:text-3xl">{item.name}</h3>
+          {item.description && <p className="text-sm leading-relaxed text-white/75">{item.description}</p>}
           {item.details && item.details.length > 0 && (
             <ul className="flex flex-wrap justify-center gap-2 md:justify-start">
-              {item.details.map((detail) => <li key={detail} className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">{t(detail)}</li>)}
+              {item.details.map((detail) => <li key={detail} className="rounded-full border border-white/20 bg-white/5 px-3 py-1 text-xs text-white/85">{t(detail)}</li>)}
             </ul>
           )}
           <div role="group" aria-label={`${labels.front} / ${labels.back}`} className="mt-2 inline-flex justify-center gap-6 md:justify-start">
             {(["front", "back"] as const).map((face) => (
-              <button key={face} type="button" aria-pressed={side === face} onClick={() => turnTo(face)} className={`relative pb-1.5 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring ${side === face ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+              <button key={face} type="button" aria-pressed={side === face} onClick={() => turnTo(face)} className={`relative pb-1.5 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-white ${side === face ? "text-white font-semibold" : "text-white/55 hover:text-white"}`}>
                 {face === "front" ? labels.front : labels.back}
-                <span aria-hidden="true" className={`absolute inset-x-0 bottom-0 h-px origin-left bg-foreground transition-transform duration-300 motion-reduce:transition-none ${side === face ? "scale-x-100" : "scale-x-0"}`} />
+                <span aria-hidden="true" className={`absolute inset-x-0 bottom-0 h-px origin-left bg-white transition-transform duration-300 motion-reduce:transition-none ${side === face ? "scale-x-100" : "scale-x-0"}`} />
               </button>
             ))}
           </div>
           <div className="flex flex-col gap-2 max-w-sm mx-auto md:mx-0">
             {item.editorialImage && (
-              <div className="flex items-center gap-3 p-2.5 bg-[#F0EBE2] rounded border border-silk-border">
+              <div className="flex items-center gap-3 p-2.5 bg-white/10 backdrop-blur-md rounded-xl border border-white/15">
                 <img
                   src={getOptimizedSrc(item.editorialImage, 480)}
                   alt={item.name}
@@ -1339,17 +1277,17 @@ function Detail({ uid, item, index, total, hanger, labels, reduced, source, onLi
                   decoding="async"
                   width={48}
                   height={56}
-                  className="w-12 h-14 object-cover rounded border border-silk-border"
+                  className="w-12 h-14 object-cover rounded-lg border border-white/20"
                 />
                 <div className="text-left min-w-0">
-                  <span className="text-[10px] uppercase font-bold tracking-wider text-silk-black block truncate">{t("Photoshoot Model")}</span>
-                  <span className="text-[11px] text-silk-grey block truncate">{t("450 GSM Heavyweight Fleece Edition")}</span>
+                  <span className="text-[10px] uppercase font-bold tracking-wider text-white block truncate">{t("Photoshoot Model")}</span>
+                  <span className="text-[11px] text-white/70 block truncate">{t("450 GSM Heavyweight Fleece Edition")}</span>
                 </div>
               </div>
             )}
             {item.bgImage && (
-              <div className="flex items-center gap-3 p-3 bg-[#F0EBE2] rounded border border-silk-border">
-                <div className="w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 flex items-center justify-center bg-white rounded border border-silk-border p-1.5 overflow-hidden">
+              <div className="flex items-center gap-3 p-3 bg-white/10 backdrop-blur-md rounded-xl border border-white/15">
+                <div className="w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 flex items-center justify-center bg-white/90 rounded-lg border border-white/20 p-1.5 overflow-hidden">
                   <img
                     src={getOptimizedSrc(item.bgImage, 480)}
                     alt=""
@@ -1361,8 +1299,8 @@ function Detail({ uid, item, index, total, hanger, labels, reduced, source, onLi
                   />
                 </div>
                 <div className="text-left min-w-0">
-                  <span className="text-[11px] uppercase font-bold tracking-wider text-silk-black block truncate">{t("Archival DTF & Needlework")}</span>
-                  <span className="text-xs text-silk-grey block truncate">{t("Original Botanical Master Artwork")}</span>
+                  <span className="text-[11px] uppercase font-bold tracking-wider text-white block truncate">{t("Archival DTF Print")}</span>
+                  <span className="text-xs text-white/70 block truncate">{t("Original Botanical Master Artwork")}</span>
                 </div>
               </div>
             )}
@@ -1371,7 +1309,7 @@ function Detail({ uid, item, index, total, hanger, labels, reduced, source, onLi
             <div className="pt-2 flex justify-center md:justify-start">
               <a
                 href={item.href}
-                className="inline-flex items-center justify-center gap-2 bg-[#151515] text-[#F8F7F4] hover:bg-black px-6 py-2.5 text-xs uppercase tracking-[0.18em] font-semibold transition-all hover:scale-[1.02] active:scale-[0.98]"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-white text-black hover:bg-pink-50 px-6 py-2.5 text-xs uppercase tracking-[0.18em] font-bold transition-all hover:scale-[1.02] active:scale-[0.98]"
               >
                 <span>{t("View Silhouette & Order")}</span>
                 <span aria-hidden="true">→</span>
@@ -1379,6 +1317,7 @@ function Detail({ uid, item, index, total, hanger, labels, reduced, source, onLi
             </div>
           )}
         </div>
+        <div className="md:order-2">{stage}</div>
       </div>
     </div>,
     document.body,

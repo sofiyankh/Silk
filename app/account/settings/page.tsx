@@ -5,8 +5,8 @@ import Link from "next/link";
 import { Package, MapPin, Heart, Settings, LogOut, CheckCircle2, Lock, User } from "@/components/icons";
 
 export default function AccountSettingsPage() {
-  const [name, setName] = useState("Sofiene Kh");
-  const [phone, setPhone] = useState("+216 98 123 456");
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [statusMsg, setStatusMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);

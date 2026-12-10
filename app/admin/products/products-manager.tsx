@@ -11,6 +11,7 @@ export function ProductsManager({ initialProducts }: { initialProducts: any[] })
   const [search, setSearch] = useState("");
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingProduct, setEditingProduct] = useState<any | null>(null);
+  const [editShopImages, setEditShopImages] = useState<string[]>(["", "", ""]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -27,7 +28,46 @@ export function ProductsManager({ initialProducts }: { initialProducts: any[] })
     colorHex: "#151515",
     imageUrl: "/brand/products/black-signature-hoodie/front.jpg",
     initialStock: 15,
+    // 3 shop model photos (shop grid + product page gallery)
+    shopImages: ["", "", ""] as string[],
+    // Drop membership: when ON the piece hangs on the rails and needs 2 cutouts
+    isDrop: false,
+    dropId: "",
+    collectionName: "",
+    railImage: "",
+    railBackImage: "",
   });
+
+  const openEditor = (p: any) => {
+    const imgs = [...(p.images || [])].sort(
+      (a: any, b: any) => (a.position ?? 0) - (b.position ?? 0)
+    );
+    setEditingProduct({
+      ...p,
+      isDrop: !!p.dropId,
+      dropId: p.dropId || "",
+      collectionName: p.collectionName || "",
+      railImage: p.railImage || "",
+      railBackImage: p.railBackImage || "",
+    });
+    setEditShopImages([0, 1, 2].map((i) => imgs[i]?.url || ""));
+  };
+
+  const updateEditShopImage = (idx: number, value: string) => {
+    setEditShopImages((prev) => {
+      const next = [...prev];
+      next[idx] = value;
+      return next;
+    });
+  };
+
+  const updateFormShopImage = (idx: number, value: string) => {
+    setForm((prev) => {
+      const next = [...prev.shopImages];
+      next[idx] = value;
+      return { ...prev, shopImages: next };
+    });
+  };
 
   const filtered = products.filter((p) =>
     p.nameEn.toLowerCase().includes(search.toLowerCase()) ||
@@ -67,7 +107,13 @@ export function ProductsManager({ initialProducts }: { initialProducts: any[] })
       const res = await fetch("/api/admin/products", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          ...form,
+          shopImages: form.shopImages.map((u) => u.trim()).filter(Boolean),
+          dropId: form.isDrop ? form.dropId.trim() : "",
+          railImage: form.isDrop ? form.railImage.trim() : "",
+          railBackImage: form.isDrop ? form.railBackImage.trim() : "",
+        }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to create product");
@@ -79,6 +125,12 @@ export function ProductsManager({ initialProducts }: { initialProducts: any[] })
         nameEn: "",
         nameFr: "",
         slug: "",
+        shopImages: ["", "", ""],
+        isDrop: false,
+        dropId: "",
+        collectionName: "",
+        railImage: "",
+        railBackImage: "",
       });
     } catch (err: any) {
       setError(err.message || "Failed to create product");
@@ -96,7 +148,17 @@ export function ProductsManager({ initialProducts }: { initialProducts: any[] })
       const res = await fetch(`/api/admin/products/${editingProduct.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(editingProduct),
+        body: JSON.stringify({
+          ...editingProduct,
+          shopImages: editShopImages.map((u) => u.trim()).filter(Boolean),
+          dropId: editingProduct.isDrop ? String(editingProduct.dropId || "").trim() : "",
+          railImage: editingProduct.isDrop
+            ? String(editingProduct.railImage || "").trim()
+            : "",
+          railBackImage: editingProduct.isDrop
+            ? String(editingProduct.railBackImage || "").trim()
+            : "",
+        }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Update failed");
@@ -107,6 +169,24 @@ export function ProductsManager({ initialProducts }: { initialProducts: any[] })
       alert(err.message);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handlePriceUpdate = async (id: string, millimes: number) => {
+    if (!Number.isFinite(millimes) || millimes <= 0) return;
+    try {
+      const res = await fetch(`/api/admin/products/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ basePriceMillimes: Math.round(millimes) }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Could not update price");
+      setProducts((prev) =>
+        prev.map((p) => (p.id === id ? { ...p, basePriceMillimes: Math.round(millimes) } : p))
+      );
+    } catch (err: any) {
+      alert(err.message || "Could not update price");
     }
   };
 
@@ -159,7 +239,9 @@ export function ProductsManager({ initialProducts }: { initialProducts: any[] })
                 <th className="py-3 px-4">Price</th>
                 <th className="py-3 px-4">Stock</th>
                 <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4 text-right">Actions</th>
+                <th className="py-3 px-4 text-right sticky right-0 bg-[#1d1d1d] z-10 shadow-[-8px_0_12px_-8px_rgba(0,0,0,0.9)]">
+                  Actions
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#242424]">
@@ -167,7 +249,7 @@ export function ProductsManager({ initialProducts }: { initialProducts: any[] })
                 const totalStock = p.variants?.reduce((acc: number, v: any) => acc + v.stock, 0) || 0;
 
                 return (
-                  <tr key={p.id} className="hover:bg-[#1f1f1f] transition">
+                  <tr key={p.id} className="group hover:bg-[#1f1f1f] transition">
                     <td className="py-3 px-4">
                       <div className="relative w-12 h-14 bg-[#242424] rounded overflow-hidden border border-[#333333]">
                         <Image
@@ -181,12 +263,47 @@ export function ProductsManager({ initialProducts }: { initialProducts: any[] })
                     <td className="py-3 px-4">
                       <span className="font-semibold text-white block">{p.nameEn}</span>
                       <span className="text-[10px] text-[#666666] font-mono">{p.slug}</span>
+                      {p.dropId ? (
+                        <span className="mt-1 inline-flex items-center gap-1.5 text-[9px] uppercase tracking-wider font-semibold text-emerald-400">
+                          <span className="size-1.5 rounded-full bg-emerald-400" />
+                          {p.dropId}
+                          {p.collectionName ? (
+                            <span className="text-[#666666] normal-case tracking-normal font-normal">
+                              · {p.collectionName}
+                            </span>
+                          ) : null}
+                        </span>
+                      ) : p.collectionName ? (
+                        <span className="mt-1 block text-[9px] uppercase tracking-wider text-[#777777]">
+                          {p.collectionName}
+                        </span>
+                      ) : null}
                     </td>
                     <td className="py-3 px-4 text-[#aaaaaa]">
                       {p.category?.nameEn || "Hoodies"}
                     </td>
-                    <td className="py-3 px-4 font-semibold text-white">
-                      {formatPrice(p.basePriceMillimes)}
+                    <td className="py-3 px-4">
+                      <input
+                        type="number"
+                        min={1}
+                        step={500}
+                        key={`price-${p.id}-${p.basePriceMillimes}`}
+                        defaultValue={p.basePriceMillimes}
+                        onBlur={(e) => {
+                          const next = Number(e.currentTarget.value);
+                          if (next !== p.basePriceMillimes) {
+                            handlePriceUpdate(p.id, next);
+                          }
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") e.currentTarget.blur();
+                        }}
+                        title="Base price in millimes — edit and press Enter to save"
+                        className="w-24 bg-[#202020] border border-[#2e2e2e] rounded px-2 py-1 text-white font-mono font-semibold focus:outline-none focus:border-[#555555]"
+                      />
+                      <span className="block mt-0.5 text-[10px] text-[#777777]">
+                        {formatPrice(p.basePriceMillimes)}
+                      </span>
                     </td>
                     <td className="py-3 px-4 text-[#aaaaaa]">
                       <span className="font-mono text-white font-semibold">{totalStock}</span> in stock
@@ -212,10 +329,10 @@ export function ProductsManager({ initialProducts }: { initialProducts: any[] })
                         <span>{p.isPublished ? "ON (Live)" : "OFF (Hidden)"}</span>
                       </button>
                     </td>
-                    <td className="py-3 px-4 text-right">
+                    <td className="py-3 px-4 text-right sticky right-0 bg-[#181818] group-hover:bg-[#1f1f1f] z-10 shadow-[-8px_0_12px_-8px_rgba(0,0,0,0.9)]">
                       <div className="inline-flex items-center gap-2">
                         <button
-                          onClick={() => setEditingProduct(p)}
+                          onClick={() => openEditor(p)}
                           className="p-1.5 text-[#888888] hover:text-white transition"
                           title="Edit product"
                         >
@@ -357,17 +474,81 @@ export function ProductsManager({ initialProducts }: { initialProducts: any[] })
                 </div>
               </div>
 
+              {/* 3 shop model photos */}
+              <div className="space-y-2">
+                <span className="text-[11px] uppercase tracking-wider text-[#888888] block">
+                  Shop Model Images (3 photos — shop grid &amp; product gallery)
+                </span>
+                {[0, 1, 2].map((idx) => (
+                  <input
+                    key={idx}
+                    type="text"
+                    value={form.shopImages[idx]}
+                    onChange={(e) => updateFormShopImage(idx, e.target.value)}
+                    placeholder={`Shop model photo ${idx + 1} URL`}
+                    className="w-full bg-[#202020] border border-[#2e2e2e] rounded p-2 text-white font-mono"
+                  />
+                ))}
+              </div>
+
               <div>
                 <label className="text-[11px] uppercase tracking-wider text-[#888888] block mb-1">
-                  Primary Image URL
+                  Collection Name
                 </label>
                 <input
                   type="text"
-                  value={form.imageUrl}
-                  onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
-                  className="w-full bg-[#202020] border border-[#2e2e2e] rounded p-2 text-white font-mono"
+                  value={form.collectionName}
+                  onChange={(e) => setForm({ ...form, collectionName: e.target.value })}
+                  placeholder="e.g. Sakura"
+                  className="w-full bg-[#202020] border border-[#2e2e2e] rounded p-2 text-white"
                 />
               </div>
+
+              {/* Drop membership */}
+              <label className="flex items-center gap-2 text-white cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={form.isDrop}
+                  onChange={(e) => setForm({ ...form, isDrop: e.target.checked })}
+                />
+                <span>Part of a drop (hangs on the garment rail)</span>
+              </label>
+
+              {form.isDrop && (
+                <div className="space-y-3 rounded border border-[#2e2e2e] bg-[#1c1c1c] p-3">
+                  <div>
+                    <label className="text-[11px] uppercase tracking-wider text-[#888888] block mb-1">
+                      Drop ID *
+                    </label>
+                    <input
+                      type="text"
+                      value={form.dropId}
+                      onChange={(e) => setForm({ ...form, dropId: e.target.value })}
+                      placeholder="e.g. drop-05"
+                      className="w-full bg-[#202020] border border-[#2e2e2e] rounded p-2 text-white font-mono"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <span className="text-[11px] uppercase tracking-wider text-[#888888] block">
+                      Rail Cutouts (2 images — required for drops)
+                    </span>
+                    <input
+                      type="text"
+                      value={form.railImage}
+                      onChange={(e) => setForm({ ...form, railImage: e.target.value })}
+                      placeholder="Rail image URL (front cutout)"
+                      className="w-full bg-[#202020] border border-[#2e2e2e] rounded p-2 text-white font-mono"
+                    />
+                    <input
+                      type="text"
+                      value={form.railBackImage}
+                      onChange={(e) => setForm({ ...form, railBackImage: e.target.value })}
+                      placeholder="Rail image URL (back cutout)"
+                      className="w-full bg-[#202020] border border-[#2e2e2e] rounded p-2 text-white font-mono"
+                    />
+                  </div>
+                </div>
+              )}
 
               <div className="pt-3 border-t border-[#2a2a2a] flex justify-end gap-2">
                 <button
@@ -393,7 +574,7 @@ export function ProductsManager({ initialProducts }: { initialProducts: any[] })
       {/* Edit Product Modal */}
       {editingProduct && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#181818] border border-[#2e2e2e] max-w-lg w-full p-6 space-y-4 rounded shadow-2xl text-xs">
+          <div className="bg-[#181818] border border-[#2e2e2e] max-w-lg w-full p-6 space-y-4 rounded shadow-2xl text-xs max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center pb-2 border-b border-[#2a2a2a]">
               <h3 className="text-xs font-bold uppercase tracking-widest text-white">
                 Edit Product: {editingProduct.nameEn}
@@ -440,6 +621,91 @@ export function ProductsManager({ initialProducts }: { initialProducts: any[] })
                   />
                 </div>
               </div>
+
+              {/* 3 shop model photos */}
+              <div className="space-y-2">
+                <span className="text-[11px] uppercase tracking-wider text-[#888888] block">
+                  Shop Model Images (3 photos — shop grid &amp; product gallery)
+                </span>
+                {[0, 1, 2].map((idx) => (
+                  <input
+                    key={idx}
+                    type="text"
+                    value={editShopImages[idx] || ""}
+                    onChange={(e) => updateEditShopImage(idx, e.target.value)}
+                    placeholder={`Shop model photo ${idx + 1} URL`}
+                    className="w-full bg-[#202020] border border-[#2e2e2e] rounded p-2 text-white font-mono"
+                  />
+                ))}
+              </div>
+
+              <div>
+                <label className="text-[11px] uppercase tracking-wider text-[#888888] block mb-1">
+                  Collection Name
+                </label>
+                <input
+                  type="text"
+                  value={editingProduct.collectionName || ""}
+                  onChange={(e) =>
+                    setEditingProduct({ ...editingProduct, collectionName: e.target.value })
+                  }
+                  placeholder="e.g. Sakura"
+                  className="w-full bg-[#202020] border border-[#2e2e2e] rounded p-2 text-white"
+                />
+              </div>
+
+              <label className="flex items-center gap-2 text-white cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={!!editingProduct.isDrop}
+                  onChange={(e) =>
+                    setEditingProduct({ ...editingProduct, isDrop: e.target.checked })
+                  }
+                />
+                <span>Part of a drop (hangs on the garment rail)</span>
+              </label>
+
+              {editingProduct.isDrop && (
+                <div className="space-y-3 rounded border border-[#2e2e2e] bg-[#1c1c1c] p-3">
+                  <div>
+                    <label className="text-[11px] uppercase tracking-wider text-[#888888] block mb-1">
+                      Drop ID *
+                    </label>
+                    <input
+                      type="text"
+                      value={editingProduct.dropId || ""}
+                      onChange={(e) =>
+                        setEditingProduct({ ...editingProduct, dropId: e.target.value })
+                      }
+                      placeholder="e.g. drop-05"
+                      className="w-full bg-[#202020] border border-[#2e2e2e] rounded p-2 text-white font-mono"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <span className="text-[11px] uppercase tracking-wider text-[#888888] block">
+                      Rail Cutouts (2 images — required for drops)
+                    </span>
+                    <input
+                      type="text"
+                      value={editingProduct.railImage || ""}
+                      onChange={(e) =>
+                        setEditingProduct({ ...editingProduct, railImage: e.target.value })
+                      }
+                      placeholder="Rail image URL (front cutout)"
+                      className="w-full bg-[#202020] border border-[#2e2e2e] rounded p-2 text-white font-mono"
+                    />
+                    <input
+                      type="text"
+                      value={editingProduct.railBackImage || ""}
+                      onChange={(e) =>
+                        setEditingProduct({ ...editingProduct, railBackImage: e.target.value })
+                      }
+                      placeholder="Rail image URL (back cutout)"
+                      className="w-full bg-[#202020] border border-[#2e2e2e] rounded p-2 text-white font-mono"
+                    />
+                  </div>
+                </div>
+              )}
 
               <label className="flex items-center gap-2 text-white cursor-pointer">
                 <input

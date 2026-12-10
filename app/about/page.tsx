@@ -65,7 +65,7 @@ export default function AboutPage() {
             </p>
             <p className="text-silk-grey">
               {t(
-                "Each illustration is applied using a blend of high-density pigment screen-printing and tactile embroidery, celebrating the touch of the needle and thread."
+                "Each illustration is applied using high-density DTF graphic printing, celebrating crisp botanical detail on heavyweight fleece."
               )}
             </p>
           </div>

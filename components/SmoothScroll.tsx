@@ -2,6 +2,10 @@
 
 import React, { useEffect } from "react";
 
+// Modules that take over the screen (e.g. the drop popup) ask the smooth
+// scroller to freeze so the page behind them cannot move.
+let scrollLockRequested = false;
+
 export function SmoothScroll({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -44,10 +48,22 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
 
       gsap.ticker.add(tickerCb);
       gsap.ticker.lagSmoothing(0);
+
+      if (scrollLockRequested) lenis.stop();
     });
+
+    const onScrollLock = (event: Event) => {
+      const locked = (event as CustomEvent<{ locked?: boolean }>).detail?.locked === true;
+      scrollLockRequested = locked;
+      if (!lenisInstance) return;
+      if (locked) lenisInstance.stop();
+      else lenisInstance.start();
+    };
+    window.addEventListener("silk-scroll-lock", onScrollLock);
 
     return () => {
       cancelled = true;
+      window.removeEventListener("silk-scroll-lock", onScrollLock);
       if (gsapRef && tickerCb) {
         gsapRef.ticker.remove(tickerCb);
       }

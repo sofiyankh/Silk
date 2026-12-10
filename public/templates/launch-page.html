@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SILK — Launching soon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@300;400;500&display=swap"
+  rel="stylesheet"
+/>
+<style>
+  /* ------------------------------------------------------------------
+     THEME KNOBS — restyle a drop-in page by editing only this block.
+     ------------------------------------------------------------------ */
+  :root {
+    --bg: #0b0b0b;
+    --bg-glow: #171717;
+    --fg: #f4f1ea;
+    --muted: #7d7d7d;
+    --accent: #f20b58;
+    --line: rgba(244, 241, 234, 0.14);
+    --display-font: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --body-font: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --hand-font: "Caveat", cursive;
+    --unit-size: clamp(30px, 8vw, 62px);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    height: 100%;
+  }
+
+  body {
+    background:
+      radial-gradient(circle at 50% 0%, var(--bg-glow) 0%, transparent 60%),
+      var(--bg);
+    color: var(--fg);
+    font-family: var(--body-font);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .stage {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    padding: clamp(28px, 6vw, 72px) clamp(20px, 5vw, 56px);
+  }
+
+  .inner {
+    width: min(880px, 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(14px, 2.4vw, 22px);
+  }
+
+  .logo {
+    width: clamp(110px, 18vw, 190px);
+    height: auto;
+    display: block;
+    opacity: 0.92;
+  }
+
+  .eyebrow {
+    margin: 0;
+    font-size: 10px;
+    letter-spacing: 0.45em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .title {
+    margin: 0;
+    font-family: var(--display-font);
+    font-size: clamp(26px, 5.2vw, 48px);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    line-height: 1.15;
+  }
+
+  .title em {
+    font-family: var(--hand-font);
+    font-style: normal;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--accent);
+    font-size: 1.15em;
+  }
+
+  .sub {
+    margin: 0;
+    max-width: 46ch;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--muted);
+  }
+
+  /* Countdown ------------------------------------------------------- */
+  .countdown {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-end;
+    gap: clamp(14px, 3.2vw, 40px);
+    margin-top: clamp(8px, 2vw, 18px);
+    padding-top: clamp(18px, 3vw, 28px);
+    border-top: 1px solid var(--line);
+    width: 100%;
+  }
+
+  .unit {
+    min-width: clamp(56px, 12vw, 96px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .num {
+    font-family: var(--display-font);
+    font-size: var(--unit-size);
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+    color: var(--fg);
+  }
+
+  .label {
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .sep {
+    font-size: var(--unit-size);
+    line-height: 1;
+    font-weight: 300;
+    color: var(--line);
+    padding-bottom: 22px;
+  }
+
+  .date {
+    margin: 0;
+    font-size: 10px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .meta {
+    margin-top: clamp(10px, 2vw, 18px);
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .meta a {
+    color: var(--fg);
+    text-decoration: none;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 2px;
+  }
+
+  .live {
+    display: none;
+    font-family: var(--display-font);
+    font-size: clamp(22px, 4vw, 34px);
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  body.is-live .countdown,
+  body.is-live .date,
+  body.is-live .sub {
+    display: none;
+  }
+
+  body.is-live .live { display: block; }
+
+  @media (max-width: 480px) {
+    .sep { display: none; }
+    .countdown { gap: 12px 18px; }
+  }
+</style>
+</head>
+<body>
+  <main class="stage">
+    <div class="inner">
+      <!-- Same-origin asset, so a plain path works inside the iframe. -->
+      <img
+        class="logo"
+        src="/brand/logo/silk-logo-white-trimmed.webp"
+        alt="Silk"
+      />
+
+      <p class="eyebrow">SILK</p>
+      <h1 class="title">The doors open in <em>a moment</em></h1>
+      <p class="sub">
+        Our first collection is being finished by hand. Leave this page open —
+        the store unlocks by itself.
+      </p>
+
+      <div class="countdown" role="timer" aria-live="polite">
+        <div class="unit"><span class="num" id="d">00</span><span class="label">Days</span></div>
+        <span class="sep" aria-hidden="true">:</span>
+        <div class="unit"><span class="num" id="h">00</span><span class="label">Hours</span></div>
+        <span class="sep" aria-hidden="true">:</span>
+        <div class="unit"><span class="num" id="m">00</span><span class="label">Minutes</span></div>
+        <span class="sep" aria-hidden="true">:</span>
+        <div class="unit"><span class="num" id="s">00</span><span class="label">Seconds</span></div>
+      </div>
+
+      <p class="live">We are live</p>
+
+      <p class="date" id="date"></p>
+
+      <p class="meta">
+        <a href="https://instagram.com/" target="_blank" rel="noopener">Instagram</a>
+        &nbsp;·&nbsp;
+        <a href="mailto:contact@silk-streetwear.com">Contact</a>
+      </p>
+    </div>
+  </main>
+
+  <noscript>
+    <p style="text-align:center;padding:24px;font-size:12px;color:#7d7d7d">
+      Enable JavaScript to see the countdown.
+    </p>
+  </noscript>
+
+<script>
+(function () {
+  // ------------------------------------------------------------------
+  // 1. SET YOUR LAUNCH DATE HERE (keep it identical to Admin → Settings).
+  //    Always include the timezone offset, e.g. +01:00 for Tunisia.
+  // ------------------------------------------------------------------
+  var TARGET = new Date("2027-01-01T10:00:00+01:00").getTime();
+
+  var el = {
+    d: document.getElementById("d"),
+    h: document.getElementById("h"),
+    m: document.getElementById("m"),
+    s: document.getElementById("s"),
+    date: document.getElementById("date")
+  };
+
+  function pad(n) { return String(n).padStart(2, "0"); }
+
+  if (el.date && !isNaN(TARGET)) {
+    el.date.textContent = new Date(TARGET).toLocaleString(undefined, {
+      dateStyle: "long",
+      timeStyle: "short"
+    });
+  }
+
+  function goLive() {
+    document.body.classList.add("is-live");
+    // The gate lives in an iframe; reloading the top window is what actually
+    // swaps the countdown for the storefront.
+    try {
+      if (window.top && window.top !== window.self) {
+        window.top.location.reload();
+        return;
+      }
+    } catch (e) {}
+    location.reload();
+  }
+
+  function tick() {
+    var diff = TARGET - Date.now();
+    if (isNaN(diff)) { el.d.textContent = "--"; return; }
+    if (diff <= 0) { goLive(); return; }
+
+    var total = Math.floor(diff / 1000);
+    el.d.textContent = pad(Math.floor(total / 86400));
+    el.h.textContent = pad(Math.floor((total % 86400) / 3600));
+    el.m.textContent = pad(Math.floor((total % 3600) / 60));
+    el.s.textContent = pad(total % 60);
+
+    setTimeout(tick, 1000);
+  }
+
+  tick();
+})();
+</script>
+</body>
+</html>

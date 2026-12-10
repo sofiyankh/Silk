@@ -66,9 +66,9 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
             </div>
             <div>
               <h1 className="text-lg font-bold uppercase tracking-wider text-silk-black">
-                {user?.name || "Sofiene Kh"}
+                {user?.name || ""}
               </h1>
-              <p className="text-xs text-silk-grey">{user?.email || "sofiene@example.com"}</p>
+              <p className="text-xs text-silk-grey">{user?.email || ""}</p>
               <p className="text-[11px] text-silk-grey mt-0.5">
                 Member since {new Date(user?.createdAt || Date.now()).toLocaleDateString()}
               </p>

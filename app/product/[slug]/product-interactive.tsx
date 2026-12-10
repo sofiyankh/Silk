@@ -321,7 +321,7 @@ export function ProductInteractive({ product }: ProductInteractiveProps) {
             {openSection === "details" && (
               <div className="pb-4 text-xs text-silk-grey space-y-1.5 leading-relaxed animate-in fade-in duration-200">
                 <p>{t("• 450GSM custom heavy terry organic fleece.")}</p>
-                <p>{t("• Intricate front, sleeve and back botanical print and needle embroidery.")}</p>
+                <p>{t("• High-definition front, sleeve and back botanical DTF graphic print.")}</p>
                 <p>{t("• Double-layered hood with metallic aglets on heavy drawcords.")}</p>
                 <p>{t("• Kangaroo pocket with reinforced bar-tack stitching.")}</p>
                 <p>{t("• Designed in Tunis, crafted with meticulous quality control.")}</p>
