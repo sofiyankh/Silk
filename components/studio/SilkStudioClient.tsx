@@ -19,6 +19,8 @@ import {
   IconHelp,
   IconLayoutDashboard,
   IconPhotoPlus,
+  IconShirt,
+  IconUsers,
   IconPointer,
   IconRotate2,
   IconRotateClockwise2,
@@ -241,6 +243,8 @@ export function SilkStudioClient() {
   const [stageDragOver, setStageDragOver] = useState(false);
   const [dropDragOver, setDropDragOver] = useState(false);
   const [showWelcome, setShowWelcome] = useState(false);
+  // Guided mode selection, shown right after the welcome guide.
+  const [showModePicker, setShowModePicker] = useState(false);
   const [cropModalOpen, setCropModalOpen] = useState(false);
   const [textModalOpen, setTextModalOpen] = useState(false);
   const [isRotating, setIsRotating] = useState(false);
@@ -329,9 +333,11 @@ export function SilkStudioClient() {
 
   useEffect(() => {
     try {
-      if (!localStorage.getItem("silk-studio-welcome-seen")) {
-        setShowWelcome(true);
-      }
+      const seen = localStorage.getItem("silk-studio-welcome-seen");
+      const savedMode = localStorage.getItem("silk-studio-mode");
+      if (savedMode === "custom" || savedMode === "collage") setStudioMode(savedMode);
+      if (!seen) setShowWelcome(true);
+      else if (!savedMode) setShowModePicker(true);
     } catch {
       // ignore storage errors
     }
@@ -341,6 +347,25 @@ export function SilkStudioClient() {
     setShowWelcome(false);
     try {
       localStorage.setItem("silk-studio-welcome-seen", "1");
+    } catch {
+      // ignore
+    }
+    let savedMode: string | null = null;
+    try {
+      savedMode = localStorage.getItem("silk-studio-mode");
+    } catch {
+      // ignore
+    }
+    // One guided step at a time: pick the design mode next.
+    if (!savedMode) setShowModePicker(true);
+  };
+
+  const chooseStudioMode = (mode: "custom" | "collage") => {
+    setStudioMode(mode);
+    if (mode === "collage" && (step === 2 || step === 3)) goToStep(0);
+    setShowModePicker(false);
+    try {
+      localStorage.setItem("silk-studio-mode", mode);
     } catch {
       // ignore
     }
@@ -1748,33 +1773,23 @@ export function SilkStudioClient() {
 
           {!inAnyPreview ? (
             <>
-              {/* Studio Mode Switcher: Custom Artwork vs Couples Collage (Front & Back Only) */}
+              {/* Chosen design mode — the tool lists below follow it; change via the guided picker. */}
               <div className="border-t border-silk-border pt-3 space-y-1.5">
-                <div className="grid grid-cols-2 gap-1 bg-silk-bg p-1 border border-silk-border rounded-sm">
+                <div className="flex items-center justify-between gap-2 bg-silk-bg border border-silk-border px-2.5 py-2 rounded-sm">
+                  <div className="min-w-0">
+                    <p className="text-[9.5px] uppercase tracking-[0.18em] text-silk-grey">
+                      {t("Design Mode")}
+                    </p>
+                    <p className="text-[11.5px] font-semibold text-silk-black truncate">
+                      {studioMode === "collage" ? t("Couples Collage") : t("Custom Artwork")}
+                    </p>
+                  </div>
                   <button
                     type="button"
-                    onClick={() => setStudioMode("custom")}
-                    className={`py-1.5 px-2 text-[10.5px] uppercase tracking-wider font-semibold rounded-sm transition ${
-                      studioMode === "custom"
-                        ? "bg-silk-black text-white"
-                        : "text-silk-charcoal hover:text-silk-black"
-                    }`}
+                    onClick={() => setShowModePicker(true)}
+                    className="shrink-0 px-2 py-1 text-[10.5px] uppercase tracking-wider font-semibold border border-silk-border bg-silk-surface text-silk-charcoal hover:border-silk-black hover:text-silk-black rounded-sm transition"
                   >
-                    {t("Custom Artwork")}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setStudioMode("collage");
-                      if (step === 2 || step === 3) goToStep(0);
-                    }}
-                    className={`py-1.5 px-2 text-[10.5px] uppercase tracking-wider font-semibold rounded-sm transition ${
-                      studioMode === "collage"
-                        ? "bg-silk-black text-white border-b-2 border-[#22C55E]"
-                        : "text-silk-charcoal hover:text-silk-black"
-                    }`}
-                  >
-                    {t("Couples Collage")}
+                    {t("Change")}
                   </button>
                 </div>
                 {studioMode === "collage" && (
@@ -3104,6 +3119,101 @@ export function SilkStudioClient() {
             >
               {t("Start Designing")}
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Design Mode Picker — guided step right after the welcome guide */}
+      {showModePicker && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm grid place-items-center p-4">
+          <div className="bg-silk-surface border border-silk-border max-w-2xl w-full max-h-[calc(100dvh-2rem)] overflow-y-auto p-6 sm:p-8 space-y-5 shadow-2xl">
+            <div>
+              <span className="text-[10px] uppercase tracking-[0.22em] text-silk-grey">
+                {t("SILK Atelier")}
+              </span>
+              <h2 className="font-display text-2xl text-silk-black mt-1">
+                {t("Choose Your Design Mode")}
+              </h2>
+              <p className="text-xs text-silk-grey mt-1">
+                {t("Pick one mode — the studio will only show the tools for it.")}
+              </p>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              {/* Couples collage */}
+              <button
+                type="button"
+                onClick={() => chooseStudioMode("collage")}
+                className="group flex flex-col gap-3 text-left p-4 border border-silk-border bg-silk-bg hover:border-silk-black hover:shadow-lg transition"
+              >
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-silk-black text-white">
+                  <IconUsers size={20} />
+                </span>
+                <span className="block">
+                  <span className="block text-sm font-bold uppercase tracking-[0.12em] text-silk-black">
+                    {t("Couples Collage")}
+                  </span>
+                  <span className="block text-[11.5px] text-silk-grey mt-1 leading-relaxed">
+                    {t("Put your photos together on one hoodie.")}
+                  </span>
+                </span>
+                <ul className="flex-1 space-y-1.5 text-[11.5px] text-silk-charcoal">
+                  {[
+                    t("Pick a collage template"),
+                    t("Upload the photos it asks for"),
+                    t("Front & back only — no extra steps"),
+                  ].map((line) => (
+                    <li key={line} className="flex gap-2">
+                      <IconCheck size={13} className="mt-0.5 shrink-0 text-[#22C55E]" />
+                      <span>{line}</span>
+                    </li>
+                  ))}
+                </ul>
+                <span className="inline-flex items-center justify-between gap-2 border-t border-silk-border pt-2.5 text-[11px] uppercase tracking-[0.14em] font-semibold text-silk-black">
+                  {t("Design a Couples Piece")}
+                  <IconArrowRight size={14} className="text-[#22C55E]" />
+                </span>
+              </button>
+
+              {/* Custom artwork */}
+              <button
+                type="button"
+                onClick={() => chooseStudioMode("custom")}
+                className="group flex flex-col gap-3 text-left p-4 border border-silk-border bg-silk-bg hover:border-silk-black hover:shadow-lg transition"
+              >
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-silk-black text-white">
+                  <IconShirt size={20} />
+                </span>
+                <span className="block">
+                  <span className="block text-sm font-bold uppercase tracking-[0.12em] text-silk-black">
+                    {t("Custom Artwork")}
+                  </span>
+                  <span className="block text-[11.5px] text-silk-grey mt-1 leading-relaxed">
+                    {t("Build your own print, text and layout.")}
+                  </span>
+                </span>
+                <ul className="flex-1 space-y-1.5 text-[11.5px] text-silk-charcoal">
+                  {[
+                    t("Upload PNG/SVG or add Arabic/Latin text"),
+                    t("Place artwork in real cm on 4 panels"),
+                    t("Preview in 2D and 3D before ordering"),
+                  ].map((line) => (
+                    <li key={line} className="flex gap-2">
+                      <IconCheck size={13} className="mt-0.5 shrink-0 text-[#22C55E]" />
+                      <span>{line}</span>
+                    </li>
+                  ))}
+                </ul>
+                <span className="inline-flex items-center justify-between gap-2 border-t border-silk-border pt-2.5 text-[11px] uppercase tracking-[0.14em] font-semibold text-silk-black">
+                  {t("Design Custom Artwork")}
+                  <IconArrowRight size={14} className="text-[#22C55E]" />
+                </span>
+              </button>
+            </div>
+
+            <p className="text-[10.5px] text-silk-grey text-center">
+              {t("You can switch mode later from the left panel.")}
+            </p>
           </div>
         </div>
       )}

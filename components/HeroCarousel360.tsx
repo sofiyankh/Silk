@@ -122,10 +122,21 @@ export default function HeroCarousel360({
   const dragStartX = useRef<number | null>(null);
   const lastPointerX = useRef<number | null>(null);
   const lastPointerTime = useRef<number>(0);
+  const activePointerId = useRef<number | null>(null);
+  // A swipe that rotated the rail must not fall through to the hoodie tap handler.
+  const suppressClickRef = useRef(false);
+  // Pointer capture is claimed only once the gesture is clearly a drag, so a
+  // plain tap on a hoodie still delivers its click event.
+  const capturedRef = useRef(false);
+  const dragAccumRef = useRef(0);
+  const steppedRef = useRef(false);
+  const DRAG_STEP = 72; // px of travel per garment while swiping
 
   // 60fps spring-pendulum physics refs (zero React re-renders during sway)
   const hangerRefs = useRef<Array<HTMLDivElement | null>>([]);
   const tagRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const mobileHangerRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const mobileTagRefs = useRef<Array<HTMLDivElement | null>>([]);
   const physRef = useRef({
     swing: new Array(HOODIES.length).fill(0) as number[],
     vswing: new Array(HOODIES.length).fill(0) as number[],
@@ -156,10 +167,10 @@ export default function HeroCarousel360({
     p.last = now;
 
     // Pendulum spring constants (matching ClothingRailHero feel)
-    const k = 34; // restoring stiffness
-    const d = 3.2; // damping
-    const tk = 58; // price tag stiffness
-    const td = 4.6; // price tag damping
+    const k = 30; // restoring stiffness
+    const d = 4.2; // damping — settles faster, less aggressive sway
+    const tk = 52; // price tag stiffness
+    const td = 5.4; // price tag damping
 
     let busy = false;
     for (let i = 0; i < HOODIES.length; i++) {
@@ -177,9 +188,17 @@ export default function HeroCarousel360({
       if (el) {
         el.style.transform = `rotate(${p.swing[i].toFixed(2)}deg)`;
       }
+      const mEl = mobileHangerRefs.current[i];
+      if (mEl) {
+        mEl.style.transform = `rotate(${p.swing[i].toFixed(2)}deg)`;
+      }
       const tagEl = tagRefs.current[i];
       if (tagEl) {
         tagEl.style.transform = `rotate(${(-12 + p.tag[i]).toFixed(2)}deg)`;
+      }
+      const mTagEl = mobileTagRefs.current[i];
+      if (mTagEl) {
+        mTagEl.style.transform = `rotate(${(-12 + p.tag[i]).toFixed(2)}deg)`;
       }
 
       if (
@@ -204,8 +223,12 @@ export default function HeroCarousel360({
         p.vtag[i] = 0;
         const el = hangerRefs.current[i];
         if (el) el.style.transform = "rotate(0deg)";
+        const mEl = mobileHangerRefs.current[i];
+        if (mEl) mEl.style.transform = "rotate(0deg)";
         const tagEl = tagRefs.current[i];
         if (tagEl) tagEl.style.transform = "rotate(-12deg)";
+        const mTagEl = mobileTagRefs.current[i];
+        if (mTagEl) mTagEl.style.transform = "rotate(-12deg)";
       }
     }
   };
@@ -221,13 +244,13 @@ export default function HeroCarousel360({
   const impulse = (idx: number, amount: number, ripple = false) => {
     const p = physRef.current;
     const i = ((idx % total) + total) % total;
-    p.vswing[i] = Math.max(-140, Math.min(140, p.vswing[i] + amount));
-    p.vtag[i] = Math.max(-180, Math.min(180, p.vtag[i] - amount * 0.55));
+    p.vswing[i] = Math.max(-90, Math.min(90, p.vswing[i] + amount));
+    p.vtag[i] = Math.max(-120, Math.min(120, p.vtag[i] - amount * 0.5));
     if (ripple) {
       const prev = (i - 1 + total) % total;
       const next = (i + 1) % total;
-      p.vswing[prev] += amount * 0.35;
-      p.vswing[next] += amount * 0.35;
+      p.vswing[prev] += amount * 0.24;
+      p.vswing[next] += amount * 0.24;
     }
     kickPhysics();
   };
@@ -241,53 +264,103 @@ export default function HeroCarousel360({
   };
 
   const rotateNext = () => {
-    impulseAll(-34);
+    impulseAll(-18);
     setActiveIndex((prev) => (prev + 1) % total);
   };
   const rotatePrev = () => {
-    impulseAll(34);
+    impulseAll(18);
     setActiveIndex((prev) => (prev - 1 + total) % total);
   };
 
   const handlePointerDown = (e: React.PointerEvent) => {
+    if (activePointerId.current !== null) return;
+    // Pagination / CTA buttons inside the rack keep their own taps.
+    if ((e.target as HTMLElement).closest("button, a")) return;
+    activePointerId.current = e.pointerId;
     dragStartX.current = e.clientX;
     lastPointerX.current = e.clientX;
     lastPointerTime.current = performance.now();
+    dragAccumRef.current = 0;
+    steppedRef.current = false;
+    capturedRef.current = false;
+    suppressClickRef.current = false;
   };
 
   const handlePointerMove = (e: React.PointerEvent) => {
-    if (lastPointerX.current === null) return;
+    if (activePointerId.current !== e.pointerId || lastPointerX.current === null) return;
     const now = performance.now();
     const dt = Math.max(8, now - lastPointerTime.current);
     const dx = e.clientX - lastPointerX.current;
+
+    // Claim the pointer only after the gesture proves to be a drag, so a plain
+    // tap on a hoodie is not swallowed by pointer capture (which reroutes click).
+    if (!capturedRef.current && dragStartX.current !== null && Math.abs(e.clientX - dragStartX.current) > 8) {
+      capturedRef.current = true;
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* already released */ }
+    }
+
+    // Gentle live sway, proportional to finger speed.
     if (Math.abs(dx) > 2) {
-      const vel = Math.max(-40, Math.min(40, (dx / dt) * 18));
+      const vel = Math.max(-14, Math.min(14, (dx / dt) * 7));
       impulseAll(vel);
     }
+
+    // The rail turns progressively under the finger: one garment per step of travel.
+    if (capturedRef.current) {
+      dragAccumRef.current += dx;
+      while (Math.abs(dragAccumRef.current) > DRAG_STEP) {
+        const dir = Math.sign(dragAccumRef.current);
+        dragAccumRef.current -= dir * DRAG_STEP;
+        steppedRef.current = true;
+        suppressClickRef.current = true;
+        if (dir > 0) rotatePrev();
+        else rotateNext();
+      }
+    }
+
     lastPointerX.current = e.clientX;
     lastPointerTime.current = now;
   };
 
-  const handlePointerUp = (e: React.PointerEvent) => {
+  const handlePointerUp = (e: React.PointerEvent, cancelled = false) => {
+    if (activePointerId.current !== e.pointerId) return;
+    activePointerId.current = null;
     lastPointerX.current = null;
-    if (dragStartX.current === null) return;
-    const delta = e.clientX - dragStartX.current;
-    if (Math.abs(delta) > 35) {
-      if (delta > 0) rotatePrev();
-      else rotateNext();
+    if (capturedRef.current && e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+      try { e.currentTarget.releasePointerCapture(e.pointerId); } catch { /* already released */ }
+    }
+    capturedRef.current = false;
+    if (dragStartX.current !== null) {
+      const delta = e.clientX - dragStartX.current;
+      // A quick flick that never crossed a full step still advances one garment.
+      if (!cancelled && !steppedRef.current && Math.abs(delta) > DRAG_STEP / 2) {
+        suppressClickRef.current = true;
+        if (delta > 0) rotatePrev();
+        else rotateNext();
+      }
     }
     dragStartX.current = null;
+    dragAccumRef.current = 0;
+    steppedRef.current = false;
   };
+
+  const prevIdx = (safeActiveIndex - 1 + total) % total;
+  const nextIdx = (safeActiveIndex + 1) % total;
+  const mobileTrio = [
+    { hoodie: visibleHoodies[prevIdx], idx: prevIdx, role: "side" as const },
+    { hoodie: visibleHoodies[safeActiveIndex], idx: safeActiveIndex, role: "center" as const },
+    { hoodie: visibleHoodies[nextIdx], idx: nextIdx, role: "side" as const },
+  ].filter((x) => Boolean(x.hoodie));
 
   return (
     <section
       dir="rtl"
-      className="relative min-h-[calc(100dvh-8rem)] lg:h-[calc(100vh-8.5rem)] lg:max-h-[780px] w-full overflow-hidden bg-[#120e0e] text-white selection:bg-pink-300/30 flex items-center"
+      className="relative min-h-[calc(100dvh-7.5rem)] lg:h-[calc(100vh-8.5rem)] lg:max-h-[780px] w-full overflow-hidden bg-[#14100f] text-white selection:bg-pink-300/30 flex items-center"
     >
       {/* Background Image / Video + Atmospheric Vignette (hide static poster when video is playing) */}
       {!showVideo && (
         <div
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat scale-105"
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat scale-105 opacity-35 lg:opacity-100"
           style={{
             backgroundImage: `url('/videos/sakura-ambient-poster.webp')`,
           }}
@@ -305,11 +378,261 @@ export default function HeroCarousel360({
           <source src="/videos/sakura-ambient.mp4" type="video/mp4" />
         </video>
       )}
-      <div className="absolute inset-0 bg-gradient-to-l from-black/75 via-black/45 to-black/80" />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#0d0a0a] via-transparent to-black/60" />
+      <div
+        className="lg:hidden absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            "radial-gradient(circle at 75% 12%, rgba(72, 42, 44, 0.45), transparent 52%), radial-gradient(circle at 20% 48%, rgba(164, 108, 114, 0.28), transparent 58%), linear-gradient(180deg, rgba(16, 12, 12, 0.82) 0%, rgba(18, 13, 13, 0.45) 45%, rgba(14, 11, 11, 0.96) 88%)",
+        }}
+      />
+      <div className="hidden lg:block absolute inset-0 bg-gradient-to-l from-black/75 via-black/45 to-black/80" />
+      <div className="hidden lg:block absolute inset-0 bg-gradient-to-t from-[#0d0a0a] via-transparent to-black/60" />
 
-      {/* Main Container (Fixed RTL columns so Copy stays Right & Rack stays Left across languages) */}
-      <div className="relative z-10 mx-auto grid w-full max-w-[1440px] grid-cols-1 items-center gap-6 lg:gap-8 px-4 sm:px-6 py-6 sm:py-8 lg:py-6 lg:grid-cols-12 lg:px-14">
+      {/* ================= MOBILE HERO (< lg) ================= */}
+      <div
+        dir={lang === "tn" ? "rtl" : "ltr"}
+        className="lg:hidden relative z-10 w-full max-w-[430px] mx-auto min-h-[calc(100dvh-7.5rem)] flex flex-col justify-between px-5 pt-4 pb-6 gap-5"
+      >
+        <div className="flex flex-col gap-4">
+          {/* Top Season Pill */}
+          <div className="flex justify-start">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-[12px] text-white/80 backdrop-blur-md">
+              <span className="text-[13px] opacity-90">✦</span>
+              <span>{lang === "tn" ? "ربيع / صيف 2026" : "Spring / Summer 2026"}</span>
+              <span className="h-1 w-1 rounded-full bg-white/50" />
+              <span>{lang === "tn" ? "سلسلة النباتات" : "Botanical Series"}</span>
+            </div>
+          </div>
+
+          {/* Hero Copy */}
+          <div className={lang === "tn" ? "text-right" : "text-left"}>
+            <h1
+              className="text-[40px] font-extrabold leading-[1.18] tracking-tight text-white mb-2.5"
+              style={{ fontFamily: lang === "tn" ? '"arslan_wessam_b", var(--font-arabic), sans-serif' : undefined }}
+            >
+              {lang === "tn" ? (
+                <>
+                  أكثر من مجرد
+                  <br />
+                  دبش.
+                </>
+              ) : (
+                <>
+                  More Than Just
+                  <br />
+                  Clothes.
+                </>
+              )}
+            </h1>
+            <p className="text-[14px] font-light leading-[1.7] text-white/75 max-w-[96%]">
+              {lang === "tn"
+                ? "ستريت وير لجيل جديد. قصّات واسعة من قطن 450 غرام، مزيّنة برسومات الساكورا والفراشات بطباعة عالية الجودة."
+                : "Streetwear for a different generation. Oversized 450GSM cotton silhouettes finished with high-definition cherry blossom and butterfly DTF graphic prints."}
+            </p>
+          </div>
+
+          {/* Action Buttons Stack */}
+          <div className="flex flex-col items-start gap-2.5 pt-1">
+            <Link
+              href="/shop"
+              className="inline-flex items-center justify-center gap-3 rounded-full bg-white text-[#14100f] px-7 py-3.5 text-[15px] font-bold shadow-[0_10px_26px_rgba(0,0,0,0.35)] active:scale-95 transition"
+            >
+              <span>{lang === "tn" ? "إشري توّا" : "Shop Now"}</span>
+              <IconArrowLeft className="h-4 w-4" />
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => setShowVideo((v) => !v)}
+              className="inline-flex items-center justify-center gap-3 rounded-full border border-white/30 bg-[#161110]/60 text-white py-2.5 pl-5 pr-3 text-[13.5px] font-medium backdrop-blur-md active:scale-95 transition cursor-pointer"
+            >
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-white text-[#14100f]">
+                <IconPlayerPlay className="h-3 w-3 fill-current" />
+              </span>
+              <span>
+                {showVideo
+                  ? lang === "tn"
+                    ? "رجّع التصويرة"
+                    : "Switch to Photo"
+                  : lang === "tn"
+                  ? "فيديو بكل التصويرة"
+                  : "Play Full Video"}
+              </span>
+            </button>
+          </div>
+
+          {/* 360° Orbital Showcase (Mobile placement using full 3D, blur, metallic rail & physics) */}
+          <div
+            dir="ltr"
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={(e) => handlePointerUp(e, true)}
+            className="relative mt-1 -mx-5 flex flex-col items-center justify-center select-none touch-pan-y"
+          >
+            <div
+              className="relative flex h-[290px] w-full items-center justify-center"
+              style={{ perspective: "900px", perspectiveOrigin: "50% 8%" }}
+            >
+              {/* Back Metallic 3D Elliptical Rail */}
+              <svg
+                viewBox="0 0 760 400"
+                className="pointer-events-none absolute inset-0 z-[12] h-full w-full overflow-visible"
+              >
+                <ellipse
+                  cx="380"
+                  cy="68"
+                  rx="336"
+                  ry="32"
+                  fill="none"
+                  stroke="#2a2326"
+                  strokeOpacity="0.75"
+                  strokeWidth="10"
+                />
+                <ellipse
+                  cx="380"
+                  cy="68"
+                  rx="336"
+                  ry="32"
+                  fill="none"
+                  stroke="url(#rg)"
+                  strokeWidth="6"
+                />
+                <ellipse
+                  cx="380"
+                  cy="66.5"
+                  rx="336"
+                  ry="32"
+                  fill="none"
+                  stroke="#ffffff"
+                  strokeOpacity="0.9"
+                  strokeWidth="1.6"
+                />
+              </svg>
+
+              {/* Front Metallic Arc Overlay */}
+              <svg
+                viewBox="0 0 760 400"
+                className="pointer-events-none absolute inset-0 z-[26] h-full w-full overflow-visible"
+              >
+                <path
+                  d="M 44 68 A 336 32 0 0 0 716 68"
+                  fill="none"
+                  stroke="#2a2326"
+                  strokeOpacity="0.75"
+                  strokeWidth="10"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M 44 68 A 336 32 0 0 0 716 68"
+                  fill="none"
+                  stroke="url(#rg)"
+                  strokeWidth="6"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M 44 66.5 A 336 32 0 0 0 716 66.5"
+                  fill="none"
+                  stroke="#ffffff"
+                  strokeOpacity="0.9"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                />
+              </svg>
+
+              {/* Orbiting Hoodies with Blur, 3D rotateY & Spring-Pendulum Physics */}
+              {visibleHoodies.map((hoodie, idx) => {
+                let offset = (idx - safeActiveIndex + total) % total;
+                if (offset > total / 2) offset -= total;
+
+                const angle = (offset / total) * Math.PI * 2;
+                const d = (Math.cos(angle) + 1) / 2;
+                const x = Math.sin(angle) * 140;
+                const y = (d * 2 - 1) * 16;
+
+                const scale = 0.62 + 0.42 * d;
+                const rotateYDeg =
+                  Math.sign(Math.sin(angle)) * Math.pow(Math.abs(Math.sin(angle)), 1.8) * 32;
+                const zIndex = Math.round(d * 40) + 10;
+                const brightness = 0.5 + 0.5 * d;
+                const blurPx = Math.pow(1 - d, 1.5) * 2.4;
+                const isCenter = offset === 0;
+
+                return (
+                  <div
+                    key={`m-${hoodie.id}`}
+                    onPointerDown={(e) => {
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      const side = e.clientX < rect.left + rect.width / 2 ? 1 : -1;
+                      impulse(idx, side * 30, true);
+                    }}
+                    onClick={() => {
+                      if (suppressClickRef.current) { suppressClickRef.current = false; return; }
+                      impulse(idx, (idx % 2 === 0 ? 1 : -1) * 24, true);
+                      if (isCenter) {
+                        setInspectIdx(idx);
+                      } else {
+                        setActiveIndex(idx);
+                      }
+                    }}
+                    style={{
+                      transform: `translate3d(${x}px, ${y}px, 0) rotateY(${rotateYDeg.toFixed(1)}deg) scale(${scale.toFixed(3)})`,
+                      zIndex,
+                      filter: `brightness(${brightness.toFixed(2)}) blur(${blurPx.toFixed(2)}px)`,
+                    }}
+                    className="group absolute top-[46px] flex cursor-pointer flex-col items-center transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  >
+                    <div
+                      ref={(el) => {
+                        mobileHangerRefs.current[idx] = el;
+                      }}
+                      style={{ transformOrigin: "50% 4px" }}
+                      className="relative flex flex-col items-center will-change-transform"
+                    >
+                      <div className="h-4 w-1 rounded-full bg-gradient-to-b from-neutral-200 to-neutral-500 shadow" />
+
+                      <div
+                        ref={(el) => {
+                          mobileTagRefs.current[idx] = el;
+                        }}
+                        style={{ transformOrigin: "50% 0%", transform: "rotate(-12deg)" }}
+                        className={`absolute top-[60px] right-7 z-20 inline-flex items-center gap-1 rounded-[4px] bg-white/95 px-2 py-0.5 text-[9.5px] font-extrabold tracking-tight text-neutral-900 shadow-[0_4px_12px_rgba(0,0,0,0.45)] ring-1 ring-black/10 will-change-transform ${
+                          isCenter ? "opacity-100" : "opacity-90"
+                        }`}
+                      >
+                        <span className="h-1.5 w-1.5 rounded-full bg-neutral-400 ring-1 ring-neutral-700" aria-hidden="true" />
+                        <span>{hoodie.price}</span>
+                      </div>
+
+                      <div className="relative h-[185px] w-[150px]">
+                        <img
+                          src={hoodie.image}
+                          alt={hoodie.name}
+                          draggable={false}
+                          className="h-full w-full object-contain drop-shadow-[0_22px_28px_rgba(0,0,0,0.85)]"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* Full-width Browse Pieces CTA */}
+        <div className="pt-2">
+          <Link
+            href={collectionsEnabled ? "/collections" : "/shop"}
+            className="flex w-full items-center justify-center rounded-full border border-white/30 bg-white/5 px-6 py-3.5 text-[14.5px] font-medium text-white backdrop-blur-md transition hover:bg-white/10"
+          >
+            {lang === "tn" ? "تصفّح بقية القطع" : "Browse All Pieces"}
+          </Link>
+        </div>
+      </div>
+
+      {/* ================= DESKTOP HERO (>= lg, UNCHANGED) ================= */}
+      <div className="hidden lg:grid relative z-10 mx-auto w-full max-w-[1440px] items-center gap-8 px-14 py-6 lg:grid-cols-12">
         {/* RIGHT COLUMN (Always Right): Editorial Copy & CTAs */}
         <div
           dir={lang === "tn" ? "rtl" : "ltr"}
@@ -399,8 +722,8 @@ export default function HeroCarousel360({
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerUp}
-          className="relative flex flex-col items-center justify-center select-none lg:col-span-7"
+          onPointerCancel={(e) => handlePointerUp(e, true)}
+          className="relative flex flex-col items-center justify-center select-none lg:col-span-7 touch-pan-y"
         >
           {/* Rack Header */}
           <div className="mb-1 text-center">
@@ -563,15 +886,16 @@ export default function HeroCarousel360({
                   onPointerEnter={(e) => {
                     const rect = e.currentTarget.getBoundingClientRect();
                     const side = e.clientX < rect.left + rect.width / 2 ? 1 : -1;
-                    impulse(idx, side * 38, true);
+                    impulse(idx, side * 20, true);
                   }}
                   onPointerDown={(e) => {
                     const rect = e.currentTarget.getBoundingClientRect();
                     const side = e.clientX < rect.left + rect.width / 2 ? 1 : -1;
-                    impulse(idx, side * 62, true);
+                    impulse(idx, side * 30, true);
                   }}
                   onClick={() => {
-                    impulse(idx, (idx % 2 === 0 ? 1 : -1) * 48, true);
+                    if (suppressClickRef.current) { suppressClickRef.current = false; return; }
+                    impulse(idx, (idx % 2 === 0 ? 1 : -1) * 24, true);
                     if (isCenter) {
                       setInspectIdx(idx);
                     } else {
@@ -716,7 +1040,7 @@ export default function HeroCarousel360({
           onClose={() => {
             const idx = inspectIdx;
             setInspectIdx(null);
-            impulse(idx, (idx % 2 === 0 ? 1 : -1) * 44, true);
+            impulse(idx, (idx % 2 === 0 ? 1 : -1) * 22, true);
           }}
         />
       )}

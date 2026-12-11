@@ -1209,7 +1209,7 @@ export function Detail({ uid, item, index, total, hanger, labels, reduced, sourc
   };
 
   const stage = (
-    <div ref={figureRef} className="relative mx-auto aspect-[200/310] h-[min(48vh,420px)] sm:h-[min(62vh,560px)] max-h-full origin-top">
+    <div ref={figureRef} className="relative mx-auto aspect-[200/310] h-[min(36vh,295px)] w-[280px] sm:h-[min(44vh,360px)] sm:w-[310px] max-h-full origin-top max-w-full">
       <div aria-hidden="true" className="absolute left-1/2 top-[-40vh] h-[40vh] w-[3px] -translate-x-1/2 rounded-full" style={{ background: "linear-gradient(to right, color-mix(in oklab, var(--color-muted-foreground) 50%, white), var(--color-muted-foreground), color-mix(in oklab, var(--color-muted-foreground) 50%, black))", top: `calc(-40vh + ${(HOOK_TOP / VB_H) * 100}%)` }} />
       <div
         className="absolute inset-0 cursor-grab touch-pan-y active:cursor-grabbing"
@@ -1226,7 +1226,7 @@ export function Detail({ uid, item, index, total, hanger, labels, reduced, sourc
               {item.tag && face === "front" && (
                 <div
                   style={{ transform: "rotate(-12deg)" }}
-                  className="pointer-events-none absolute top-[24%] right-[22%] z-20 inline-flex items-center gap-1 rounded-[4px] bg-white/95 px-2.5 py-0.5 text-[11px] font-extrabold tracking-tight text-neutral-900 shadow-[0_6px_16px_rgba(0,0,0,0.45)] ring-1 ring-black/10"
+                  className="pointer-events-none absolute top-[24%] right-[5%] z-20 inline-flex items-center gap-1 rounded-lg bg-white/95 px-3 py-1.5 text-xs font-extrabold tracking-tight text-neutral-900 shadow-[0_8px_18px_rgba(0,0,0,0.42)] ring-1 ring-black/10"
                 >
                   <span className="h-1.5 w-1.5 rounded-full bg-neutral-400 ring-1 ring-neutral-700" aria-hidden="true" />
                   <span>{item.tag}</span>
@@ -1243,81 +1243,68 @@ export function Detail({ uid, item, index, total, hanger, labels, reduced, sourc
   );
 
   return createPortal(
-    <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} className="fixed inset-0 z-50 flex items-start md:items-center justify-center overflow-y-auto p-4 sm:p-6 text-white" onKeyDown={onKeyDown}>
-      <div aria-hidden="true" className={`absolute inset-0 bg-black/60 backdrop-blur-xl transition-opacity duration-300 motion-reduce:transition-none ${shown ? "opacity-100" : "opacity-0"}`} onClick={dismiss} />
-      <button ref={closeRef} type="button" onClick={dismiss} className={`fixed sm:absolute right-4 top-4 z-20 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium tracking-wide bg-white/10 backdrop-blur-md border border-white/20 text-white shadow-lg outline-none transition-all duration-300 hover:bg-white hover:text-black focus-visible:ring-2 focus-visible:ring-white motion-reduce:transition-none ${shown ? "opacity-100" : "opacity-0"}`}>
+    <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 sm:p-6 text-white" onKeyDown={onKeyDown}>
+      {/* Fixed (not absolute) so the backdrop keeps covering the viewport while the content scrolls. */}
+      <div aria-hidden="true" className={`fixed inset-0 bg-[#0f0b0b] transition-opacity duration-300 motion-reduce:transition-none ${shown ? "opacity-100" : "opacity-0"}`} onClick={dismiss} />
+      <div aria-hidden="true" className={`fixed inset-0 overflow-hidden pointer-events-none transition-opacity duration-300 motion-reduce:transition-none ${shown ? "opacity-100" : "opacity-0"}`}>
+        <img src="/videos/sakura-ambient-poster.webp" alt="" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-55 blur-xl saturate-[0.85]" style={{ objectPosition: "center 42%" }} />
+        <div className="absolute inset-0" style={{ background: "radial-gradient(circle at 80% 24%, rgba(168,116,118,0.22), transparent 46%), radial-gradient(circle at 22% 78%, rgba(68,38,40,0.3), transparent 58%), linear-gradient(180deg, rgba(16,12,12,0.55) 0%, rgba(14,11,11,0.7) 52%, rgba(12,9,9,0.92) 100%)" }} />
+        {item.bgImage && <img src={getOptimizedSrc(item.bgImage, 800)} alt="" className="absolute inset-0 h-full w-full object-cover opacity-[0.18] blur-[1.5px] saturate-[0.88]" style={{ objectPosition: "center 42%" }} />}
+      </div>
+      <button ref={closeRef} type="button" onClick={dismiss} className={`fixed right-5 top-[18px] z-20 inline-flex items-center gap-2 rounded-full border border-white/15 bg-[rgba(24,20,20,0.52)] px-4 py-2 text-[13px] font-medium tracking-wide text-white outline-none backdrop-blur-md transition-all duration-300 hover:bg-white hover:text-black focus-visible:ring-2 focus-visible:ring-white motion-reduce:transition-none ${shown ? "opacity-100" : "opacity-0"}`}>
+        <span aria-hidden="true">✕</span>
         {labels.close}
-        <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M3 3l10 10M13 3L3 13" /></svg>
       </button>
-      <div className="relative grid w-full max-w-5xl items-center gap-8 md:gap-10 pt-12 sm:pt-10 pb-8 md:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] my-auto">
-        <div className={`md:order-1 flex flex-col gap-4 text-center transition-[opacity,transform] delay-150 duration-500 motion-reduce:transition-none md:text-right bg-white/10 backdrop-blur-2xl border border-white/20 text-white p-6 sm:p-7 rounded-2xl shadow-[0_24px_80px_rgba(0,0,0,0.45)] ${shown ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"}`}>
-          <p className="font-mono text-[11px] tracking-[0.2em] text-white/60">{String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}</p>
-          <h3 id={titleId} className="text-2xl font-bold tracking-tight text-white sm:text-3xl">{item.name}</h3>
-          {item.description && <p className="text-sm leading-relaxed text-white/75">{item.description}</p>}
+      <div className="relative z-10 my-auto flex w-full max-w-[420px] flex-col items-stretch gap-0 pb-8 pt-14">
+        <div className="mb-2">{stage}</div>
+        <div className={`flex w-full flex-col gap-0 text-center transition-[opacity,transform] delay-150 duration-500 motion-reduce:transition-none ${shown ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"}`}>
+          <p className="mb-2.5 font-sans text-[11.5px] tracking-[0.26em] text-white/50">{String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}</p>
+          <h3 id={titleId} dir="ltr" className="mx-auto mb-3 max-w-[340px] text-2xl font-bold leading-[1.24] tracking-[-0.02em] text-white">{item.name}</h3>
+          {item.description && <p className="mb-5 text-[13.5px] leading-[1.55] text-white/[0.78]">{item.description}</p>}
           {item.details && item.details.length > 0 && (
-            <ul className="flex flex-wrap justify-center gap-2 md:justify-start">
-              {item.details.map((detail) => <li key={detail} className="rounded-full border border-white/20 bg-white/5 px-3 py-1 text-xs text-white/85">{t(detail)}</li>)}
+            <ul className="mb-[22px] grid grid-cols-2 justify-items-center gap-x-3 gap-y-2.5">
+              {item.details.map((detail) => <li key={detail} className="whitespace-nowrap rounded-full border border-white/15 bg-white/[0.04] px-[18px] py-2 text-[12.5px] text-white/[0.78] backdrop-blur-sm">{t(detail)}</li>)}
             </ul>
           )}
-          <div role="group" aria-label={`${labels.front} / ${labels.back}`} className="mt-2 inline-flex justify-center gap-6 md:justify-start">
+          <div role="group" dir="ltr" aria-label={`${labels.front} / ${labels.back}`} className="mx-auto mb-4 mt-0 inline-flex items-center justify-center gap-6 rounded-2xl bg-white/[0.035] px-5 pb-2 pt-1.5">
             {(["front", "back"] as const).map((face) => (
-              <button key={face} type="button" aria-pressed={side === face} onClick={() => turnTo(face)} className={`relative pb-1.5 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-white ${side === face ? "text-white font-semibold" : "text-white/55 hover:text-white"}`}>
+              <button key={face} type="button" aria-pressed={side === face} onClick={() => turnTo(face)} className={`relative pb-1.5 text-[13.5px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-white ${side === face ? "text-white font-semibold" : "text-white/55 hover:text-white"}`}>
                 {face === "front" ? labels.front : labels.back}
-                <span aria-hidden="true" className={`absolute inset-x-0 bottom-0 h-px origin-left bg-white transition-transform duration-300 motion-reduce:transition-none ${side === face ? "scale-x-100" : "scale-x-0"}`} />
+                <span aria-hidden="true" className={`absolute inset-x-0 bottom-0 h-[2px] origin-left rounded-full bg-white transition-transform duration-300 motion-reduce:transition-none ${side === face ? "scale-x-100" : "scale-x-0"}`} />
               </button>
             ))}
           </div>
-          <div className="flex flex-col gap-2 max-w-sm mx-auto md:mx-0">
+          <div className="mx-auto flex w-full max-w-[330px] flex-col items-center gap-0">
             {item.editorialImage && (
-              <div className="flex items-center gap-3 p-2.5 bg-white/10 backdrop-blur-md rounded-xl border border-white/15">
+              <div className="mb-[22px] flex w-full max-w-[330px] cursor-pointer items-center gap-3 rounded-[18px] border border-white/25 bg-[rgba(52,47,46,0.62)] px-3.5 py-3 text-right backdrop-blur-xl active:scale-[0.985]">
                 <img
                   src={getOptimizedSrc(item.editorialImage, 480)}
                   alt={item.name}
                   loading="lazy"
                   decoding="async"
-                  width={48}
-                  height={56}
-                  className="w-12 h-14 object-cover rounded-lg border border-white/20"
+                  width={56}
+                  height={62}
+                  className="h-[62px] w-14 shrink-0 rounded-xl border-transparent object-cover"
                 />
-                <div className="text-left min-w-0">
-                  <span className="text-[10px] uppercase font-bold tracking-wider text-white block truncate">{t("Photoshoot Model")}</span>
-                  <span className="text-[11px] text-white/70 block truncate">{t("450 GSM Heavyweight Fleece Edition")}</span>
-                </div>
-              </div>
-            )}
-            {item.bgImage && (
-              <div className="flex items-center gap-3 p-3 bg-white/10 backdrop-blur-md rounded-xl border border-white/15">
-                <div className="w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 flex items-center justify-center bg-white/90 rounded-lg border border-white/20 p-1.5 overflow-hidden">
-                  <img
-                    src={getOptimizedSrc(item.bgImage, 480)}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    width={80}
-                    height={80}
-                    className="max-h-full max-w-full object-contain"
-                  />
-                </div>
-                <div className="text-left min-w-0">
-                  <span className="text-[11px] uppercase font-bold tracking-wider text-white block truncate">{t("Archival DTF Print")}</span>
-                  <span className="text-xs text-white/70 block truncate">{t("Original Botanical Master Artwork")}</span>
+                <div className="min-w-0 text-right">
+                  <span className="block truncate text-sm font-bold normal-case tracking-normal text-white">{t("Photoshoot Model")}</span>
+                  <span className="block truncate text-[12.5px] text-white/75">{side === "back" ? t("Back View · 450 GSM Heavyweight Fleece Edition") : t("450 GSM Heavyweight Fleece Edition")}</span>
                 </div>
               </div>
             )}
           </div>
           {item.href && (
-            <div className="pt-2 flex justify-center md:justify-start">
+            <div className="flex justify-center pt-0">
               <a
                 href={item.href}
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-white text-black hover:bg-pink-50 px-6 py-2.5 text-xs uppercase tracking-[0.18em] font-bold transition-all hover:scale-[1.02] active:scale-[0.98]"
+                className="inline-flex items-center justify-center gap-2.5 rounded-full bg-white px-[34px] py-3.5 text-[15px] font-bold normal-case tracking-normal text-black shadow-[0_12px_28px_rgba(0,0,0,0.5)] outline-none transition-all hover:bg-pink-50 hover:scale-[1.02] active:scale-[0.97]"
               >
                 <span>{t("View Silhouette & Order")}</span>
-                <span aria-hidden="true">→</span>
+                <span aria-hidden="true" className="-scale-x-100 inline-block">→</span>
               </a>
             </div>
           )}
         </div>
-        <div className="md:order-2">{stage}</div>
       </div>
     </div>,
     document.body,
