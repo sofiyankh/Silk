@@ -1209,7 +1209,7 @@ export function Detail({ uid, item, index, total, hanger, labels, reduced, sourc
   };
 
   const stage = (
-    <div ref={figureRef} className="relative mx-auto aspect-[200/310] h-[min(36vh,295px)] w-[280px] sm:h-[min(44vh,360px)] sm:w-[310px] max-h-full origin-top max-w-full">
+    <div ref={figureRef} className="relative mx-auto aspect-[200/310] h-[min(36vh,295px)] w-[280px] sm:h-[min(44vh,360px)] sm:w-[310px] max-h-full origin-top max-w-full md:h-[min(64vh,540px)] md:w-auto md:origin-center">
       <div aria-hidden="true" className="absolute left-1/2 top-[-40vh] h-[40vh] w-[3px] -translate-x-1/2 rounded-full" style={{ background: "linear-gradient(to right, color-mix(in oklab, var(--color-muted-foreground) 50%, white), var(--color-muted-foreground), color-mix(in oklab, var(--color-muted-foreground) 50%, black))", top: `calc(-40vh + ${(HOOK_TOP / VB_H) * 100}%)` }} />
       <div
         className="absolute inset-0 cursor-grab touch-pan-y active:cursor-grabbing"
@@ -1239,6 +1239,28 @@ export function Detail({ uid, item, index, total, hanger, labels, reduced, sourc
           ))}
         </div>
       </div>
+
+      {/* Mobile: turn the piece with side arrows instead of the front/back tabs. */}
+      <button
+        type="button"
+        onClick={() => turnTo("front")}
+        aria-label={labels.front}
+        className="absolute -left-3 top-1/2 z-30 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-white/20 bg-black/35 text-white backdrop-blur-md transition active:scale-95 md:hidden"
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M15 18l-6-6 6-6" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        onClick={() => turnTo("back")}
+        aria-label={labels.back}
+        className="absolute -right-3 top-1/2 z-30 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-white/20 bg-black/35 text-white backdrop-blur-md transition active:scale-95 md:hidden"
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M9 18l6-6-6-6" />
+        </svg>
+      </button>
     </div>
   );
 
@@ -1255,8 +1277,8 @@ export function Detail({ uid, item, index, total, hanger, labels, reduced, sourc
         <span aria-hidden="true">✕</span>
         {labels.close}
       </button>
-      <div className="relative z-10 my-auto flex w-full max-w-[420px] flex-col items-stretch gap-0 pb-8 pt-14">
-        <div className="mb-2">{stage}</div>
+      <div className="relative z-10 my-auto grid w-full max-w-[420px] grid-cols-1 items-center gap-0 pb-8 pt-14 md:max-w-[1040px] md:grid-cols-2 md:gap-8 md:pb-12 md:pt-16">
+        <div className="mb-2 md:mb-0 md:flex md:h-full md:items-center md:justify-center">{stage}</div>
         <div className={`flex w-full flex-col gap-0 text-center transition-[opacity,transform] delay-150 duration-500 motion-reduce:transition-none ${shown ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"}`}>
           <p className="mb-2.5 font-sans text-[11.5px] tracking-[0.26em] text-white/50">{String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}</p>
           <h3 id={titleId} dir="ltr" className="mx-auto mb-3 max-w-[340px] text-2xl font-bold leading-[1.24] tracking-[-0.02em] text-white">{item.name}</h3>
@@ -1266,7 +1288,7 @@ export function Detail({ uid, item, index, total, hanger, labels, reduced, sourc
               {item.details.map((detail) => <li key={detail} className="whitespace-nowrap rounded-full border border-white/15 bg-white/[0.04] px-[18px] py-2 text-[12.5px] text-white/[0.78] backdrop-blur-sm">{t(detail)}</li>)}
             </ul>
           )}
-          <div role="group" dir="ltr" aria-label={`${labels.front} / ${labels.back}`} className="mx-auto mb-4 mt-0 inline-flex items-center justify-center gap-6 rounded-2xl bg-white/[0.035] px-5 pb-2 pt-1.5">
+          <div role="group" dir="ltr" aria-label={`${labels.front} / ${labels.back}`} className="mx-auto mb-4 mt-0 hidden items-center justify-center gap-6 rounded-2xl bg-white/[0.035] px-5 pb-2 pt-1.5 md:inline-flex">
             {(["front", "back"] as const).map((face) => (
               <button key={face} type="button" aria-pressed={side === face} onClick={() => turnTo(face)} className={`relative pb-1.5 text-[13.5px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-white ${side === face ? "text-white font-semibold" : "text-white/55 hover:text-white"}`}>
                 {face === "front" ? labels.front : labels.back}

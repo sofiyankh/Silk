@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { Cairo, Caveat } from "next/font/google";
 import "./globals.css";
@@ -20,6 +20,13 @@ const cairo = Cairo({
 export const metadata: Metadata = {
   title: "SILK — Artistic Streetwear Label",
   description: "Official store of Silk. Premium oversized streetwear hoodies with delicate botanical illustrations.",
+};
+
+// Render at the phone's real CSS width (not a zoomed-out 980px desktop page).
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default async function RootLayout({

@@ -10,6 +10,7 @@ import {
   IconSparkles,
 } from "@tabler/icons-react";
 import { useLang } from "@/lib/i18n";
+import { getOptimizedSrc, getOptimizedSrcSet } from "@/lib/image-variants";
 import { Detail, DEFAULT_LABELS, type RailGarment } from "./ClothingRailHero";
 import { SILK_RAIL_ITEMS } from "./SilkRailShowcase";
 
@@ -474,39 +475,46 @@ export default function HeroCarousel360({
               className="relative flex h-[290px] w-full items-center justify-center"
               style={{ perspective: "900px", perspectiveOrigin: "50% 8%" }}
             >
-              {/* Back Metallic 3D Elliptical Rail */}
+              {/* Front Metallic Arc Only — the back half of the rail is hidden. */}
               <svg
                 viewBox="0 0 760 400"
                 className="pointer-events-none absolute inset-0 z-[12] h-full w-full overflow-visible"
               >
-                <ellipse
-                  cx="380"
-                  cy="68"
-                  rx="336"
-                  ry="32"
+                <defs>
+                  <linearGradient id="rg-m" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0" stopColor="#d4cdd0" />
+                    <stop offset="0.08" stopColor="#ffffff" />
+                    <stop offset="0.2" stopColor="#8f888b" />
+                    <stop offset="0.34" stopColor="#e6e1e3" />
+                    <stop offset="0.48" stopColor="#9a9396" />
+                    <stop offset="0.6" stopColor="#ffffff" />
+                    <stop offset="0.76" stopColor="#8f888b" />
+                    <stop offset="0.92" stopColor="#ffffff" />
+                    <stop offset="1" stopColor="#d4cdd0" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M 44 68 A 336 32 0 0 0 716 68"
                   fill="none"
                   stroke="#2a2326"
                   strokeOpacity="0.75"
                   strokeWidth="10"
+                  strokeLinecap="round"
                 />
-                <ellipse
-                  cx="380"
-                  cy="68"
-                  rx="336"
-                  ry="32"
+                <path
+                  d="M 44 68 A 336 32 0 0 0 716 68"
                   fill="none"
-                  stroke="url(#rg)"
+                  stroke="url(#rg-m)"
                   strokeWidth="6"
+                  strokeLinecap="round"
                 />
-                <ellipse
-                  cx="380"
-                  cy="66.5"
-                  rx="336"
-                  ry="32"
+                <path
+                  d="M 44 66.5 A 336 32 0 0 0 716 66.5"
                   fill="none"
                   stroke="#ffffff"
                   strokeOpacity="0.9"
                   strokeWidth="1.6"
+                  strokeLinecap="round"
                 />
               </svg>
 
@@ -526,7 +534,7 @@ export default function HeroCarousel360({
                 <path
                   d="M 44 68 A 336 32 0 0 0 716 68"
                   fill="none"
-                  stroke="url(#rg)"
+                  stroke="url(#rg-m)"
                   strokeWidth="6"
                   strokeLinecap="round"
                 />
@@ -606,9 +614,12 @@ export default function HeroCarousel360({
 
                       <div className="relative h-[185px] w-[150px]">
                         <img
-                          src={hoodie.image}
+                          src={getOptimizedSrc(hoodie.image, 480)}
+                          srcSet={getOptimizedSrcSet(hoodie.image) || undefined}
+                          sizes="150px"
                           alt={hoodie.name}
                           draggable={false}
+                          decoding="async"
                           className="h-full w-full object-contain drop-shadow-[0_22px_28px_rgba(0,0,0,0.85)]"
                         />
                       </div>
@@ -616,6 +627,55 @@ export default function HeroCarousel360({
                   </div>
                 );
               })}
+            </div>
+
+            {/* Selected centred hoodie name + progress indicator */}
+            <div className="relative z-20 mt-1 flex flex-col items-center gap-2 text-center">
+              <p className="text-[9.5px] uppercase tracking-[0.3em] text-white/45">
+                {lang === "tn" ? "القطعة المختارة" : "Selected piece"}
+              </p>
+              <p
+                key={safeActiveIndex}
+                className="max-w-[280px] text-[15px] font-semibold leading-tight text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.7)]"
+              >
+                {visibleHoodies[safeActiveIndex]?.name}
+              </p>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={rotatePrev}
+                  aria-label="Previous hoodie"
+                  className="p-1 text-white/50 transition hover:text-white"
+                >
+                  <IconChevronLeft className="h-3.5 w-3.5" />
+                </button>
+                <div className="flex items-center gap-1.5">
+                  {visibleHoodies.slice(0, 5).map((item, idx) => {
+                    const isActive = safeActiveIndex % Math.min(5, total) === idx;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setActiveIndex(idx)}
+                        aria-label={`Select ${item.name}`}
+                        className={`h-2 rounded-full transition-all duration-300 ${
+                          isActive
+                            ? "w-2.5 bg-white shadow-[0_0_8px_rgba(255,255,255,0.9)]"
+                            : "w-2 border border-white/40 bg-transparent hover:border-white"
+                        }`}
+                      />
+                    );
+                  })}
+                </div>
+                <button
+                  type="button"
+                  onClick={rotateNext}
+                  aria-label="Next hoodie"
+                  className="p-1 text-white/50 transition hover:text-white"
+                >
+                  <IconChevronRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -790,36 +850,7 @@ export default function HeroCarousel360({
                 </marker>
               </defs>
 
-              {/* Back Ellipse (dark shadow + brushed chrome + top specular highlight) */}
-              <ellipse
-                cx="380"
-                cy="68"
-                rx="320"
-                ry="30"
-                fill="none"
-                stroke="#2a2326"
-                strokeOpacity="0.75"
-                strokeWidth="9"
-              />
-              <ellipse
-                cx="380"
-                cy="68"
-                rx="320"
-                ry="30"
-                fill="none"
-                stroke="url(#rg)"
-                strokeWidth="5.5"
-              />
-              <ellipse
-                cx="380"
-                cy="66.5"
-                rx="320"
-                ry="30"
-                fill="none"
-                stroke="#ffffff"
-                strokeOpacity="0.9"
-                strokeWidth="1.5"
-              />
+              {/* Back half of the rail is intentionally not drawn: only the front arc is visible. */}
 
               {/* Bottom 360° Curved Motion Arc with Arrowheads */}
               <path
@@ -937,9 +968,12 @@ export default function HeroCarousel360({
                     {/* Transparent Hoodie Render */}
                     <div className="relative h-[185px] w-[150px] sm:h-[245px] sm:w-[200px] lg:h-[260px] lg:w-[215px]">
                       <img
-                        src={hoodie.image}
+                        src={getOptimizedSrc(hoodie.image, 800)}
+                        srcSet={getOptimizedSrcSet(hoodie.image) || undefined}
+                        sizes="215px"
                         alt={hoodie.name}
                         draggable={false}
+                        decoding="async"
                         className="h-full w-full object-contain drop-shadow-[0_22px_28px_rgba(0,0,0,0.85)]"
                       />
                     </div>
@@ -948,6 +982,19 @@ export default function HeroCarousel360({
               );
             })}
 
+          </div>
+
+          {/* Name of the selected centred hoodie */}
+          <div className="mb-1.5 flex flex-col items-center text-center">
+            <p className="text-[9.5px] uppercase tracking-[0.3em] text-white/45">
+              {lang === "tn" ? "القطعة المختارة" : "Selected piece"}
+            </p>
+            <p
+              key={safeActiveIndex}
+              className="mt-1 max-w-[320px] text-base font-semibold leading-tight tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.75)] sm:text-[17px]"
+            >
+              {visibleHoodies[safeActiveIndex]?.name}
+            </p>
           </div>
 
           {/* 360° View Label & Pagination Controls */}

@@ -245,6 +245,9 @@ export function SilkStudioClient() {
   const [showWelcome, setShowWelcome] = useState(false);
   // Guided mode selection, shown right after the welcome guide.
   const [showModePicker, setShowModePicker] = useState(false);
+  // Couples collage guided builder (style → photos → place on hoodie).
+  const [showCollageWizard, setShowCollageWizard] = useState(false);
+  const [collageWizardStep, setCollageWizardStep] = useState<1 | 2>(1);
   const [cropModalOpen, setCropModalOpen] = useState(false);
   const [textModalOpen, setTextModalOpen] = useState(false);
   const [isRotating, setIsRotating] = useState(false);
@@ -332,14 +335,13 @@ export function SilkStudioClient() {
   }, []);
 
   useEffect(() => {
+    // The guided mode choice is asked on every visit to the studio, so the
+    // user always starts from an explicit Couples / Custom decision.
     try {
-      const seen = localStorage.getItem("silk-studio-welcome-seen");
-      const savedMode = localStorage.getItem("silk-studio-mode");
-      if (savedMode === "custom" || savedMode === "collage") setStudioMode(savedMode);
-      if (!seen) setShowWelcome(true);
-      else if (!savedMode) setShowModePicker(true);
+      if (!localStorage.getItem("silk-studio-welcome-seen")) setShowWelcome(true);
+      else setShowModePicker(true);
     } catch {
-      // ignore storage errors
+      setShowModePicker(true);
     }
   }, []);
 
@@ -350,25 +352,18 @@ export function SilkStudioClient() {
     } catch {
       // ignore
     }
-    let savedMode: string | null = null;
-    try {
-      savedMode = localStorage.getItem("silk-studio-mode");
-    } catch {
-      // ignore
-    }
     // One guided step at a time: pick the design mode next.
-    if (!savedMode) setShowModePicker(true);
+    setShowModePicker(true);
   };
 
   const chooseStudioMode = (mode: "custom" | "collage") => {
     setStudioMode(mode);
-    if (mode === "collage" && (step === 2 || step === 3)) goToStep(0);
-    setShowModePicker(false);
-    try {
-      localStorage.setItem("silk-studio-mode", mode);
-    } catch {
-      // ignore
+    if (mode === "collage") {
+      goToStep(0);
+      setCollageWizardStep(1);
+      setShowCollageWizard(true);
     }
+    setShowModePicker(false);
   };
 
   const pushHistory = useCallback((snapshot: PanelsMap) => {
@@ -619,6 +614,16 @@ export function SilkStudioClient() {
     } finally {
       setRenderingCollage(false);
     }
+  };
+
+  const applyCollageFromWizard = async () => {
+    if (collagePhotos.filter(Boolean).length === 0) {
+      showToast(t("Upload at least 1 photo for the collage."));
+      return;
+    }
+    await handleApplyCollage();
+    setShowCollageWizard(false);
+    goToStep(0);
   };
 
   const handleFiles = useCallback(
@@ -1800,130 +1805,80 @@ export function SilkStudioClient() {
               </div>
 
               {studioMode === "collage" ? (
-                /* Couples Collage Template + N-Photo Uploader */
+                /* Couples Collage: guided builder wizard + compact status */
                 <div className="border-t border-silk-border pt-3 space-y-3">
                   <h3 className="text-xs uppercase tracking-[0.14em] font-semibold flex items-center gap-2">
                     <span className="w-5 h-5 rounded-full bg-silk-black text-white grid place-items-center text-[10px]">
                       1
                     </span>
-                    <span>{t("Select Collage Template")}</span>
+                    <span>{t("Build your collage")}</span>
                   </h3>
 
-                  <input
-                    type="search"
-                    value={templateSearch}
-                    onChange={(e) => setTemplateSearch(e.target.value)}
-                    placeholder={t("Search templates...")}
-                    className="w-full border border-silk-border bg-silk-bg px-2.5 py-1.5 text-xs text-silk-black focus:outline-none focus:border-silk-black rounded-sm"
-                  />
-
-                  <div className="grid grid-cols-2 gap-1.5 max-h-56 overflow-y-auto pr-0.5">
-                    {filteredTemplates.length === 0 ? (
-                      <p className="col-span-2 text-center text-[11px] text-silk-grey py-3">
-                        {t("No templates match")}
-                      </p>
-                    ) : (
-                      filteredTemplates.map((tpl) => (
-                        <button
-                          key={tpl.id}
-                          type="button"
-                          onClick={() => {
-                            setSelectedTemplateId(tpl.id);
-                            setCollagePhotos((prev) =>
-                              Array.from({ length: tpl.photoCount }, (_, i) => prev[i] ?? null)
-                            );
-                          }}
-                          className={`text-left p-1.5 border rounded-sm transition flex flex-col gap-1 ${
-                            activeTemplate.id === tpl.id
-                              ? "border-silk-black ring-1 ring-[#22C55E] bg-silk-cream/60"
-                              : "border-silk-border bg-silk-bg hover:border-silk-black"
-                          }`}
-                        >
-                          <div className="aspect-[6/7] w-full bg-[#eae6df] overflow-hidden flex items-center justify-center rounded-[2px]">
-                            {templatePreviews[tpl.id] ? (
-                              <img
-                                src={templatePreviews[tpl.id]}
-                                alt={tpl.name}
-                                className="w-full h-full object-contain"
-                              />
-                            ) : (
-                              <span className="text-[10px] text-silk-grey">{tpl.photoCount}×</span>
-                            )}
-                          </div>
-                          <div className="text-[10.5px] font-semibold text-silk-black truncate w-full">
-                            {lang === "tn" ? tpl.nameTn : tpl.name}
-                          </div>
-                          <div className="text-[9.5px] text-silk-grey">
-                            {tpl.photoCount} {t("Photo")}
-                          </div>
-                        </button>
-                      ))
-                    )}
-                  </div>
-
-                  {/* N Photo Slots (4 photos for current template) */}
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10.5px] uppercase tracking-wider font-semibold text-silk-grey">
-                        {t("Photo")} ({activeTemplate.photoCount})
-                      </span>
-                      <label className="text-[10.5px] underline cursor-pointer text-silk-black font-semibold">
-                        <span>+ Multi</span>
-                        <input
-                          type="file"
-                          accept="image/png,image/jpeg,image/webp"
-                          multiple
-                          hidden
-                          onChange={(e) => {
-                            handleCollageSlotFile(0, e.target.files);
-                            e.target.value = "";
-                          }}
+                  <div className="flex items-center gap-2.5 border border-silk-border bg-silk-bg p-2 rounded-sm">
+                    <div className="h-12 w-10 shrink-0 overflow-hidden rounded-[2px] bg-[#eae6df] grid place-items-center">
+                      {templatePreviews[activeTemplate.id] ? (
+                        <img
+                          src={templatePreviews[activeTemplate.id]}
+                          alt={activeTemplate.name}
+                          className="h-full w-full object-contain"
                         />
-                      </label>
+                      ) : (
+                        <span className="text-[10px] text-silk-grey">{activeTemplate.photoCount}×</span>
+                      )}
                     </div>
-                    <div className={`grid gap-1.5 ${activeTemplate.photoCount > 4 ? "grid-cols-3" : "grid-cols-2"}`}>
-                      {Array.from({ length: activeTemplate.photoCount }).map((_, idx) => {
-                        const src = collagePhotos[idx];
-                        return (
-                          <label
-                            key={idx}
-                            className="relative aspect-square border border-dashed border-silk-border bg-silk-bg hover:border-silk-black flex flex-col items-center justify-center cursor-pointer overflow-hidden rounded-sm transition"
-                          >
-                            {src ? (
-                              <img
-                                src={src}
-                                alt={`Collage slot ${idx + 1}`}
-                                className="w-full h-full object-cover"
-                              />
-                            ) : (
-                              <span className="text-[10.5px] text-silk-grey font-medium">
-                                + {t("Photo")} {idx + 1}
-                              </span>
-                            )}
-                            <input
-                              type="file"
-                              accept="image/png,image/jpeg,image/webp"
-                              hidden
-                              onChange={(e) => {
-                                handleCollageSlotFile(idx, e.target.files);
-                                e.target.value = "";
-                              }}
-                            />
-                          </label>
-                        );
-                      })}
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-semibold text-silk-black truncate">
+                        {lang === "tn" ? activeTemplate.nameTn : activeTemplate.name}
+                      </p>
+                      <p className="text-[10px] text-silk-grey">
+                        {collagePhotos.filter(Boolean).length} / {activeTemplate.photoCount} {t("photos")}
+                      </p>
                     </div>
                   </div>
 
                   <button
                     type="button"
-                    disabled={renderingCollage}
-                    onClick={handleApplyCollage}
-                    className="w-full inline-flex items-center justify-center gap-2 bg-[#22C55E] text-black px-4 py-2.5 text-xs uppercase tracking-[0.14em] font-bold rounded-sm hover:bg-[#16A34A] active:scale-[0.98] disabled:opacity-50 transition-all"
+                    onClick={() => {
+                      setCollageWizardStep(1);
+                      setShowCollageWizard(true);
+                    }}
+                    className="w-full inline-flex items-center justify-center gap-2 bg-[#22C55E] text-black px-4 py-2.5 text-xs uppercase tracking-[0.14em] font-bold rounded-sm hover:bg-[#16A34A] active:scale-[0.98] transition-all"
                   >
                     <IconPhotoPlus size={15} />
-                    <span>{renderingCollage ? t("Rendering Collage...") : t("Apply Collage")}</span>
+                    <span>{t("Open Collage Builder")}</span>
                   </button>
+
+                  {/* Guided steps for this mode */}
+                  <ol className="space-y-2 border-t border-silk-border pt-3">
+                    {[
+                      { label: t("Choose a collage style"), done: true },
+                      {
+                        label: t("Upload the photos it asks for"),
+                        done: collagePhotos.filter(Boolean).length >= activeTemplate.photoCount,
+                      },
+                      { label: t("Place & resize it on the hoodie"), done: activeLayers.length > 0 },
+                    ].map((item, i) => (
+                      <li key={item.label} className="flex items-start gap-2 text-[11px] leading-snug">
+                        <span
+                          className={`mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full text-[9px] font-bold ${
+                            item.done
+                              ? "bg-[#22C55E] text-black"
+                              : "border border-silk-border text-silk-grey"
+                          }`}
+                        >
+                          {item.done ? <IconCheck size={10} /> : i + 1}
+                        </span>
+                        <span className={item.done ? "text-silk-charcoal" : "text-silk-grey"}>
+                          {item.label}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                  <p className="text-[10px] text-silk-grey leading-snug">
+                    {t(
+                      "After placing, drag the handles on the hoodie to resize and position the collage."
+                    )}
+                  </p>
                 </div>
               ) : (
               /* 1. Standard Upload Artwork */
@@ -3214,6 +3169,217 @@ export function SilkStudioClient() {
             <p className="text-[10.5px] text-silk-grey text-center">
               {t("You can switch mode later from the left panel.")}
             </p>
+          </div>
+        </div>
+      )}
+
+      {/* Couples Collage Builder — guided: style, then the N photos, then place it on the hoodie */}
+      {showCollageWizard && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm grid place-items-center p-4">
+          <div className="bg-silk-surface border border-silk-border w-full max-w-2xl max-h-[calc(100dvh-2rem)] overflow-y-auto shadow-2xl">
+            <div className="flex items-start justify-between gap-3 border-b border-silk-border p-5 sm:p-6">
+              <div>
+                <span className="text-[10px] uppercase tracking-[0.22em] text-silk-grey">
+                  {t("Couples Collage")}
+                </span>
+                <h2 className="font-display text-xl text-silk-black mt-1">
+                  {t("Build your collage")}
+                </h2>
+                <p className="text-[11.5px] text-silk-grey mt-1 leading-relaxed">
+                  {t("Two quick steps: pick a style, then upload the photos it asks for.")}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowCollageWizard(false)}
+                className="p-1 text-silk-grey hover:text-silk-black"
+                aria-label={t("Close")}
+              >
+                <IconX size={18} />
+              </button>
+            </div>
+
+            {/* Guided step bar */}
+            <div className="flex items-center gap-2 px-5 sm:px-6 pt-4 text-[10.5px] uppercase tracking-wider font-semibold">
+              {[
+                { n: 1 as const, label: t("1. Choose a style") },
+                { n: 2 as const, label: t("2. Upload the photos") },
+              ].map((s) => (
+                <span
+                  key={s.n}
+                  className={`inline-flex items-center gap-1.5 rounded-sm border px-2 py-1 ${
+                    collageWizardStep === s.n
+                      ? "border-silk-black bg-silk-black text-white"
+                      : collageWizardStep > s.n
+                      ? "border-[#22C55E] bg-emerald-50 text-emerald-700"
+                      : "border-silk-border bg-silk-bg text-silk-grey"
+                  }`}
+                >
+                  {collageWizardStep > s.n ? <IconCheck size={11} /> : null}
+                  {s.label}
+                </span>
+              ))}
+              <span className="ml-auto text-[10px] normal-case tracking-normal text-silk-grey">
+                {t("Then resize & place it on the hoodie.")}
+              </span>
+            </div>
+
+            {collageWizardStep === 1 ? (
+              <div className="p-5 sm:p-6 space-y-3">
+                <input
+                  type="search"
+                  value={templateSearch}
+                  onChange={(e) => setTemplateSearch(e.target.value)}
+                  placeholder={t("Search templates...")}
+                  className="w-full border border-silk-border bg-silk-bg px-2.5 py-2 text-xs text-silk-black focus:outline-none focus:border-silk-black rounded-sm"
+                />
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[46vh] overflow-y-auto pr-0.5">
+                  {filteredTemplates.length === 0 ? (
+                    <p className="col-span-2 sm:col-span-3 text-center text-[11px] text-silk-grey py-3">
+                      {t("No templates match")}
+                    </p>
+                  ) : (
+                    filteredTemplates.map((tpl) => (
+                      <button
+                        key={tpl.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedTemplateId(tpl.id);
+                          setCollagePhotos((prev) =>
+                            Array.from({ length: tpl.photoCount }, (_, i) => prev[i] ?? null)
+                          );
+                        }}
+                        className={`relative text-left p-1.5 border rounded-sm transition flex flex-col gap-1 ${
+                          activeTemplate.id === tpl.id
+                            ? "border-silk-black ring-1 ring-[#22C55E] bg-silk-cream/60"
+                            : "border-silk-border bg-silk-bg hover:border-silk-black"
+                        }`}
+                      >
+                        {activeTemplate.id === tpl.id && (
+                          <span className="absolute right-1 top-1 z-10 grid h-4 w-4 place-items-center rounded-full bg-[#22C55E] text-black">
+                            <IconCheck size={10} />
+                          </span>
+                        )}
+                        <div className="aspect-[6/7] w-full bg-[#eae6df] overflow-hidden flex items-center justify-center rounded-[2px]">
+                          {templatePreviews[tpl.id] ? (
+                            <img
+                              src={templatePreviews[tpl.id]}
+                              alt={tpl.name}
+                              className="w-full h-full object-contain"
+                            />
+                          ) : (
+                            <span className="text-[10px] text-silk-grey">{tpl.photoCount}×</span>
+                          )}
+                        </div>
+                        <div className="text-[10.5px] font-semibold text-silk-black truncate w-full">
+                          {lang === "tn" ? tpl.nameTn : tpl.name}
+                        </div>
+                        <div className="text-[9.5px] text-silk-grey">
+                          {tpl.photoCount} {t("Photo")}
+                        </div>
+                      </button>
+                    ))
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setCollageWizardStep(2)}
+                  className="w-full inline-flex items-center justify-center gap-2 bg-[#22C55E] text-black px-4 py-2.5 text-xs uppercase tracking-[0.14em] font-bold rounded-sm hover:bg-[#16A34A] active:scale-[0.98] transition-all"
+                >
+                  <span>{t("2. Upload the photos")}</span>
+                  <IconArrowRight size={15} />
+                </button>
+                <p className="text-[10px] text-silk-grey text-center">
+                  {t("Pick the layout that fits your photos.")}
+                </p>
+              </div>
+            ) : (
+              <div className="p-5 sm:p-6 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-[11.5px] font-semibold text-silk-black truncate">
+                      {lang === "tn" ? activeTemplate.nameTn : activeTemplate.name}
+                    </p>
+                    <p className="text-[10.5px] text-silk-grey">
+                      {t("This style needs")} {activeTemplate.photoCount} {t("photos")} ·{" "}
+                      {collagePhotos.filter(Boolean).length} {t("uploaded")}
+                    </p>
+                  </div>
+                  <label className="shrink-0 text-[10.5px] underline cursor-pointer text-silk-black font-semibold">
+                    <span>+ {t("Multi")}</span>
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      multiple
+                      hidden
+                      onChange={(e) => {
+                        handleCollageSlotFile(0, e.target.files);
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
+                </div>
+
+                <div
+                  className={`grid gap-2 ${
+                    activeTemplate.photoCount > 4 ? "grid-cols-3 sm:grid-cols-4" : "grid-cols-2 sm:grid-cols-4"
+                  }`}
+                >
+                  {Array.from({ length: activeTemplate.photoCount }).map((_, idx) => {
+                    const src = collagePhotos[idx];
+                    return (
+                      <label
+                        key={idx}
+                        className="relative aspect-square border border-dashed border-silk-border bg-silk-bg hover:border-silk-black flex flex-col items-center justify-center cursor-pointer overflow-hidden rounded-sm transition"
+                      >
+                        {src ? (
+                          <img src={src} alt={`Collage slot ${idx + 1}`} className="w-full h-full object-cover" />
+                        ) : (
+                          <span className="text-[10.5px] text-silk-grey font-medium">
+                            + {t("Photo")} {idx + 1}
+                          </span>
+                        )}
+                        <input
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp"
+                          hidden
+                          onChange={(e) => {
+                            handleCollageSlotFile(idx, e.target.files);
+                            e.target.value = "";
+                          }}
+                        />
+                      </label>
+                    );
+                  })}
+                </div>
+
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setCollageWizardStep(1)}
+                    className="sm:w-32 inline-flex items-center justify-center gap-2 border border-silk-border bg-silk-bg text-silk-black px-4 py-2.5 text-xs uppercase tracking-[0.14em] font-semibold rounded-sm hover:border-silk-black transition"
+                  >
+                    {t("Previous step")}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={renderingCollage}
+                    onClick={applyCollageFromWizard}
+                    className="flex-1 inline-flex items-center justify-center gap-2 bg-[#22C55E] text-black px-4 py-2.5 text-xs uppercase tracking-[0.14em] font-bold rounded-sm hover:bg-[#16A34A] active:scale-[0.98] disabled:opacity-50 transition-all"
+                  >
+                    <IconPhotoPlus size={15} />
+                    <span>
+                      {renderingCollage ? t("Rendering Collage...") : t("Place collage on hoodie")}
+                    </span>
+                  </button>
+                </div>
+                <p className="text-[10px] text-silk-grey text-center">
+                  {t("After placing, drag the handles on the hoodie to resize and position it.")}
+                </p>
+              </div>
+            )}
           </div>
         </div>
       )}
