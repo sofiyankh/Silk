@@ -8,7 +8,6 @@ import {
   LayoutDashboard,
   Package,
   ShoppingBag,
-  Users,
   Tag,
   Settings,
   LogOut,
@@ -17,6 +16,7 @@ import {
   Sparkles,
   X,
 } from "@/components/icons";
+import { AdminThemeToggle } from "@/components/AdminThemeToggle";
 
 interface AdminSidebarProps {
   adminEmail?: string;
@@ -32,7 +32,6 @@ export function AdminSidebar({ adminEmail = "" }: AdminSidebarProps) {
     { label: "Dashboard", href: "/admin", icon: LayoutDashboard, exact: true },
     { label: "Products", href: "/admin/products", icon: Package },
     { label: "Orders", href: "/admin/orders", icon: ShoppingBag },
-    { label: "Customers", href: "/admin/customers", icon: Users },
     { label: "Drops", href: "/admin/drops", icon: Sparkles },
     { label: "Templates", href: "/admin/templates", icon: Tag },
     { label: "Discounts", href: "/admin/discounts", icon: Tag },
@@ -146,6 +145,8 @@ export function AdminSidebar({ adminEmail = "" }: AdminSidebarProps) {
             <span className="text-[10px] text-[#666666] uppercase tracking-wider block">Logged in as</span>
             <span className="text-[11px] text-[#cccccc] font-mono truncate block">{adminEmail}</span>
           </div>
+
+          <AdminThemeToggle />
 
           <Link
             href="/"

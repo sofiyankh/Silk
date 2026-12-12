@@ -1,21 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { Cairo, Caveat } from "next/font/google";
 import "./globals.css";
 import { StorefrontShell } from "@/components/StorefrontShell";
 import { getPublicStorefrontSettings } from "@/lib/storefront-settings";
 
-const caveat = Caveat({
-  subsets: ["latin"],
-  weight: ["600", "700"],
-  variable: "--font-handwritten",
-});
-
-const cairo = Cairo({
-  subsets: ["arabic", "latin"],
-  weight: ["400", "600", "700", "800", "900"],
-  variable: "--font-arabic",
-});
+// Cairo and Caveat are self-hosted in app/globals.css (public/fonts/google).
+// next/font/google fetched them during the build, and any blocked request
+// failed the whole Vercel build with "An error occurred in next/font".
 
 export const metadata: Metadata = {
   title: "SILK — Artistic Streetwear Label",
@@ -40,7 +31,7 @@ export default async function RootLayout({
   const storefrontSettings = await getPublicStorefrontSettings();
 
   return (
-    <html lang="ar-TN" dir="rtl" className={`${caveat.variable} ${cairo.variable}`}>
+    <html lang="ar-TN" dir="rtl">
       <body className="antialiased selection:bg-silk-black selection:text-white">
         <StorefrontShell initialSettings={storefrontSettings}>{children}</StorefrontShell>
         <Script id="gebrush-ui" strategy="afterInteractive">

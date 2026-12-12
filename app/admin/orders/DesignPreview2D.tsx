@@ -47,6 +47,12 @@ export interface PreviewProject {
   canvasHeight?: number;
   logos?: LegacyLogo[];
   designNotes?: string;
+  /** Present when the customer built the artwork with the Couples Collage tool. */
+  collage?: {
+    templateId?: string;
+    templateName?: string;
+    photoCount?: number;
+  };
 }
 
 export interface PreviewDesign {
@@ -528,6 +534,7 @@ export function DesignPreview2D({ data }: { data: PreviewData }) {
                 </p>
                 <p className="text-[9px] text-zinc-500">
                   Size {sizeLabel} · {colorName} · {totalPrints} print{totalPrints === 1 ? "" : "s"}
+                  {project?.collage ? " · collage" : ""}
                   {design.kind === "canvas" ? " · legacy canvas coordinates" : ""}
                 </p>
               </div>
@@ -536,6 +543,18 @@ export function DesignPreview2D({ data }: { data: PreviewData }) {
                 <span className="font-mono text-[9px] text-zinc-500">{garmentColor}</span>
               </div>
             </div>
+
+            {project?.collage && (
+              <p className="mb-3 rounded bg-[#1d1d1d] px-2 py-1.5 text-[10px] text-zinc-300">
+                <span className="font-semibold text-emerald-400">Collage</span>{" "}
+                {project.collage.templateName || project.collage.templateId || "template"}
+                {" · "}
+                {typeof project.collage.photoCount === "number"
+                  ? `${project.collage.photoCount} photo${project.collage.photoCount === 1 ? "" : "s"}`
+                  : "photo count not recorded"}
+                {" — stored as a single flattened layer on the panel"}
+              </p>
+            )}
 
             {project?.designNotes && (
               <p className="mb-3 rounded bg-[#1d1d1d] px-2 py-1.5 text-[10px] text-zinc-300">

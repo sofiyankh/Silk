@@ -239,53 +239,23 @@ export function OrdersTable({ initialOrders }: { initialOrders: any[] }) {
                             </div>
 
                         {/* Studio Design Data — stored on the order items */}
-                        {ord.items?.some((it: any) => it.customDesignJson) && (
+                        {ord.items?.some((it: any) => it.hasDesign) && (
                           <div className="space-y-1 text-[#aaaaaa]">
                             <span className="text-[10px] uppercase font-bold text-[#666666] tracking-wider block">
                               Studio Design Data
                             </span>
-                            {ord.items
-                              .filter((it: any) => it.customDesignJson)
-                              .map((it: any) => {
-                                let parsed: any = null;
-                                try {
-                                  parsed = JSON.parse(it.customDesignJson);
-                                } catch {
-                                  parsed = null;
-                                }
-                                return (
-                                  <div
-                                    key={it.id}
-                                    className="rounded bg-[#1e1e1e] p-3 text-[10px] space-y-1"
-                                  >
-                                    <p className="text-emerald-400 font-semibold">
-                                      {it.productName} ({it.size}/{it.color}) x {it.quantity}
-                                    </p>
-                                    {parsed ? (
-                                      <>
-                                        <p className="text-zinc-300">
-                                          Hoodie {parsed.hoodieSize || "?"} · Color {parsed.garmentColor || "?"}
-                                        </p>
-                                        {Object.entries(parsed.panels || {}).map(
-                                          ([panel, layers]: any) =>
-                                            Array.isArray(layers) && layers.length > 0 && (
-                                              <p key={panel} className="text-zinc-400">
-                                                {panel}:{" "}
-                                                {layers
-                                                  .map((l: any) =>
-                                                    `${l.name || "art"}${l.sizeCm ? ` (${l.sizeCm.width}x${l.sizeCm.height}cm)` : ""}`
-                                                  )
-                                                  .join(", ")}
-                                              </p>
-                                            )
-                                        )}
-                                      </>
-                                    ) : (
-                                      <p className="text-zinc-500">Invalid JSON</p>
-                                    )}
-                                  </div>
-                                );
-                              })}
+                            <div className="rounded bg-[#1e1e1e] p-3 text-[10px] space-y-1">
+                              {ord.items
+                                .filter((it: any) => it.hasDesign)
+                                .map((it: any) => (
+                                  <p key={it.id} className="text-emerald-400 font-semibold">
+                                    {it.productName} ({it.size}/{it.color}) x {it.quantity} · design attached
+                                  </p>
+                                ))}
+                              <p className="text-zinc-500">
+                                Use “Load JSON” to view the artwork on the 2D model.
+                              </p>
+                            </div>
                           </div>
                         )}
                           </div>

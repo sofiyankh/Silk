@@ -267,6 +267,13 @@ export function SilkStudioClient() {
     null,
   ]);
   const [renderingCollage, setRenderingCollage] = useState(false);
+  // Which collage the customer placed, kept with the project so the admin can
+  // see the template and photo count next to the artwork.
+  const [collageMeta, setCollageMeta] = useState<{
+    templateId: string;
+    templateName: string;
+    photoCount: number;
+  } | null>(null);
 
   const nextLayerIdRef = useRef(1);
   const srcRegistryRef = useRef<Map<number, string>>(new Map());
@@ -608,6 +615,11 @@ export function SilkStudioClient() {
     setRenderingCollage(true);
     try {
       const dataUrl = await renderCollageToDataUrl(activeTemplate, collagePhotos);
+      setCollageMeta({
+        templateId: activeTemplate.id,
+        templateName: activeTemplate.name,
+        photoCount: filled,
+      });
       addImageSource(dataUrl, activeTemplate.name);
     } catch {
       showToast("Could not render collage template.");
@@ -1047,6 +1059,7 @@ export function SilkStudioClient() {
       size: sizeKey,
       garmentColor,
       colorName,
+      ...(collageMeta ? { collage: collageMeta } : {}),
       panels: Object.fromEntries(
         PANEL_ORDER.map((k) => {
           const [pw, ph] = pieceCm(PANEL_META[k].shape, sizeKey);

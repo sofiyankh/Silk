@@ -2,6 +2,7 @@ import React from "react";
 import { cookies } from "next/headers";
 import { AdminSidebar } from "./admin-sidebar";
 import { verifyAdminJWT } from "@/lib/admin-crypto";
+import { adminThemeBootstrapScript } from "@/components/AdminThemeToggle";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const cookieStore = cookies();
@@ -13,14 +14,16 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   // If not fully authenticated (2-step login not completed), block sidebar and render only children
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-[#0d0d0d] text-[#f0f0f0] flex items-center justify-center">
+      <div className="admin-shell min-h-screen bg-[#0d0d0d] text-[#f0f0f0] flex items-center justify-center">
+        <script dangerouslySetInnerHTML={{ __html: adminThemeBootstrapScript }} />
         {children}
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#121212] text-[#f0f0f0] flex flex-col md:flex-row antialiased">
+    <div className="admin-shell min-h-screen bg-[#121212] text-[#f0f0f0] flex flex-col md:flex-row antialiased">
+      <script dangerouslySetInnerHTML={{ __html: adminThemeBootstrapScript }} />
       <AdminSidebar adminEmail={verified.email || ""} />
       <main className="flex-1 bg-[#121212] p-4 sm:p-8 lg:p-10 overflow-y-auto min-w-0">
         {children}
