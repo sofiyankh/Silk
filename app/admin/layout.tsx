@@ -22,10 +22,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   }
 
   return (
-    <div className="admin-shell min-h-screen bg-[#121212] text-[#f0f0f0] flex flex-col md:flex-row antialiased">
+    <div className="admin-shell h-dvh overflow-hidden bg-[#121212] text-[#f0f0f0] flex flex-col md:flex-row antialiased">
       <script dangerouslySetInnerHTML={{ __html: adminThemeBootstrapScript }} />
       <AdminSidebar adminEmail={verified.email || ""} />
-      <main className="flex-1 bg-[#121212] p-4 sm:p-8 lg:p-10 overflow-y-auto min-w-0">
+      <main className="flex-1 min-h-0 bg-[#121212] p-4 sm:p-8 lg:p-10 overflow-y-auto overscroll-contain min-w-0">
         {children}
       </main>
     </div>

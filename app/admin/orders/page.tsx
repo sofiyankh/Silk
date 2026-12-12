@@ -3,11 +3,10 @@ import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { OrdersTable } from "./orders-table";
 import { AdminDbError } from "@/components/AdminDbError";
-import { AdminPagination } from "@/components/AdminPagination";
 
 export const revalidate = 0;
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 10;
 
 export default async function AdminOrdersPage({
   searchParams,
@@ -113,8 +112,8 @@ export default async function AdminOrdersPage({
           </h1>
           <p className="text-xs text-[#888888] mt-0.5">
             {query
-              ? `Filtered by “${query}”`
-              : "Audit trail, customer contact numbers, COD verification & CSV / Google Sheets storage"}
+              ? `Filtered by “${query}” · newest first`
+              : "Newest orders first · 10 per page · customer contacts, COD verification & CSV export"}
           </p>
         </div>
 

@@ -92,11 +92,11 @@ export function AdminSidebar({ adminEmail = "" }: AdminSidebarProps) {
 
       {/* Main Sidebar */}
       <aside
-        className={`fixed md:sticky top-0 left-0 h-screen w-64 bg-[#181818] border-r border-[#2a2a2a] flex flex-col justify-between p-6 z-40 transition-transform duration-200 ease-in-out ${
+        className={`fixed md:sticky top-0 left-0 h-dvh w-64 shrink-0 overflow-hidden bg-[#181818] border-r border-[#2a2a2a] flex flex-col justify-between p-6 z-40 transition-transform duration-200 ease-in-out ${
           mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
         }`}
       >
-        <div className="space-y-8">
+        <div className="min-h-0 space-y-8 overflow-hidden">
           {/* Logo & Portal Badge */}
           <div className="flex items-center justify-between">
             <Link href="/admin" className="flex items-center gap-3">
@@ -140,7 +140,7 @@ export function AdminSidebar({ adminEmail = "" }: AdminSidebarProps) {
         </div>
 
         {/* User Info & Footer */}
-        <div className="pt-6 border-t border-[#2a2a2a] space-y-3 text-xs">
+        <div className="shrink-0 pt-6 border-t border-[#2a2a2a] space-y-3 text-xs">
           <div className="px-3 py-1">
             <span className="text-[10px] text-[#666666] uppercase tracking-wider block">Logged in as</span>
             <span className="text-[11px] text-[#cccccc] font-mono truncate block">{adminEmail}</span>
