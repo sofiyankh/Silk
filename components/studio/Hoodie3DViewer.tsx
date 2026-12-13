@@ -265,7 +265,7 @@ export function Hoodie3DViewer({
       antialias: true,
       preserveDrawingBuffer: true,
     });
-    renderer.setSize(width, height);
+    renderer.setSize(width, height, false);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -273,6 +273,9 @@ export function Hoodie3DViewer({
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.innerHTML = "";
+    // CSS owns the display size so the canvas can never keep a stale pixel height
+    // and paint over the surrounding studio controls when the panel shrinks.
+    renderer.domElement.className = "block w-full h-full";
     container.appendChild(renderer.domElement);
 
     const controls = new OrbitControls(camera, renderer.domElement);
@@ -461,15 +464,19 @@ export function Hoodie3DViewer({
       }
     );
 
-    const onResize = () => {
+    const applySize = () => {
       if (!container) return;
       const w = container.clientWidth || 720;
       const h = container.clientHeight || 560;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
+      renderer.setSize(w, h, false);
     };
-    window.addEventListener("resize", onResize);
+    // Track the actual container box (not just the window) so sidebar/tool inversions
+    // and viewport height changes resize the drawing buffer instead of overflowing it.
+    const resizeObserver = new ResizeObserver(applySize);
+    resizeObserver.observe(container);
+    window.addEventListener("resize", applySize);
 
     let rafId = 0;
     const animate = () => {
@@ -483,7 +490,8 @@ export function Hoodie3DViewer({
 
     return () => {
       cancelAnimationFrame(rafId);
-      window.removeEventListener("resize", onResize);
+      resizeObserver.disconnect();
+      window.removeEventListener("resize", applySize);
       controls.dispose();
       renderer.dispose();
     };
@@ -982,10 +990,10 @@ export function Hoodie3DViewer({
   const chart = SIZE_CHART[sizeKey];
 
   return (
-    <div className="flex flex-col gap-2 flex-1 min-h-0">
+    <div className="flex flex-col flex-1 min-h-0">
       {/* 3D Viewport Controls Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 bg-silk-surface border border-silk-border px-3 py-2">
-        <div className="flex flex-wrap items-center gap-1.5">
+      <div className="toolbar-row shrink-0 bg-silk-surface border border-silk-border px-2 py-1.5">
+        <div className="flex flex-nowrap items-center gap-1.5 min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {(
             [
               ["studio", "3/4 Studio"],
@@ -999,7 +1007,7 @@ export function Hoodie3DViewer({
               key={id}
               type="button"
               onClick={() => setPreset(id)}
-              className={`px-2.5 py-1 text-[11px] uppercase tracking-wider font-medium border rounded-sm active:scale-[0.98] transition-all ${
+              className={`shrink-0 whitespace-nowrap px-2.5 py-1 text-[11px] uppercase tracking-wider font-medium border rounded-sm active:scale-[0.98] transition-all ${
                 activePreset === id
                   ? "bg-silk-black text-white border-silk-black border-b-2 border-b-[#22C55E]"
                   : "bg-silk-bg text-silk-charcoal border-silk-border hover:border-silk-black"
@@ -1010,11 +1018,11 @@ export function Hoodie3DViewer({
           ))}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
             onClick={() => setAutoRotate((v) => !v)}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] uppercase tracking-wider border transition ${
+            className={`inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap px-2.5 py-1 text-[11px] uppercase tracking-wider border transition ${
               autoRotate
                 ? "bg-silk-black text-white border-silk-black"
                 : "bg-silk-bg text-silk-charcoal border-silk-border hover:border-silk-black"
@@ -1027,7 +1035,7 @@ export function Hoodie3DViewer({
       </div>
 
       {/* 3D Canvas Stage */}
-      <div className="relative w-full h-[460px] lg:h-auto lg:flex-1 min-h-0 border border-silk-border bg-[#F4F2ED] overflow-hidden">
+      <div className="relative w-full flex-1 min-h-[300px] border border-silk-border bg-[#F4F2ED] overflow-hidden">
         <div ref={containerRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
 
         {loading && (

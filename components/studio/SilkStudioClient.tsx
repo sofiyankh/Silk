@@ -1757,7 +1757,7 @@ export function SilkStudioClient() {
       )}
 
       {/* Main 3-Column Workspace */}
-      <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[260px_1fr_290px]">
+      <div className="flex-1 min-h-0 grid grid-cols-1 grid-rows-[minmax(0,1fr)] lg:grid-cols-[260px_1fr_290px]">
         {/* LEFT SIDEBAR (Slide-over Tools Drawer on Mobile) */}
         <aside
           className={`bg-silk-surface border-r border-silk-border p-3.5 space-y-3.5 overflow-y-auto transition-transform duration-200 lg:static lg:translate-x-0 lg:h-full lg:z-auto ${
@@ -2077,11 +2077,14 @@ export function SilkStudioClient() {
         </aside>
 
         {/* CENTER STAGE */}
-        <section className="p-3 flex flex-col gap-2 min-w-0 lg:h-full lg:overflow-hidden">
+        <section className="p-3 flex flex-col gap-2 min-w-0 h-full min-h-0 overflow-y-auto lg:overflow-hidden">
           {/* Steps Bar + #22C55E Live Progress Track */}
-          <div className="bg-silk-surface border border-silk-border rounded-sm overflow-hidden">
-            <div className="px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
-              <nav className="flex flex-wrap items-center gap-1.5" aria-label={t("Garment pieces")}>
+          <div className="shrink-0 bg-silk-surface border border-silk-border rounded-sm overflow-hidden">
+            <div className="toolbar-row px-3 py-2.5">
+              <nav
+                className="flex items-center gap-1.5 min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                aria-label={t("Garment pieces")}
+              >
                 {visiblePanelOrder.map((k, idx) => {
                   const done = panels[k].layers.length > 0;
                   const active = step === idx;
@@ -2092,7 +2095,7 @@ export function SilkStudioClient() {
                       key={k}
                       type="button"
                       onClick={() => goToStep(idx as StudioStep)}
-                      className={`inline-flex items-center gap-2 px-3 py-1.5 ${lang === "tn" ? "text-[13px]" : "text-xs"} uppercase tracking-wider border rounded-sm active:scale-[0.98] transition-all ${
+                      className={`step-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 ${lang === "tn" ? "text-[13px]" : "text-xs"} uppercase tracking-wider border rounded-sm active:scale-[0.98] transition-all ${
                         active
                           ? "bg-silk-black text-white border-silk-black border-b-2 border-b-[#22C55E] font-semibold"
                           : isSuggestedNext
@@ -2111,7 +2114,7 @@ export function SilkStudioClient() {
                       >
                         {done && !active ? <IconCheck size={12} stroke={2.5} /> : idx + 1}
                       </span>
-                      <span className="hidden sm:inline">{t(PANEL_META[k].short)}</span>
+                      <span className="hidden xl:inline">{t(PANEL_META[k].short)}</span>
                     </button>
                   );
                 })}
@@ -2119,7 +2122,7 @@ export function SilkStudioClient() {
                 <button
                   type="button"
                   onClick={() => goToStep(4)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 ${lang === "tn" ? "text-[13px]" : "text-xs"} uppercase tracking-wider border rounded-sm active:scale-[0.98] transition-all ${
+                  className={`btn-2d inline-flex items-center gap-1.5 px-2.5 py-1.5 ${lang === "tn" ? "text-[13px]" : "text-xs"} uppercase tracking-wider border rounded-sm active:scale-[0.98] transition-all ${
                     step === 4
                       ? "bg-silk-black text-white border-silk-black border-b-2 border-b-[#22C55E] font-semibold"
                       : step === 3 && activeLayers.length > 0
@@ -2134,7 +2137,7 @@ export function SilkStudioClient() {
                 <button
                   type="button"
                   onClick={() => goToStep(5)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 ${lang === "tn" ? "text-[13px]" : "text-xs"} uppercase tracking-wider border rounded-sm active:scale-[0.98] transition-all ${
+                  className={`btn-3d inline-flex items-center gap-1.5 px-2.5 py-1.5 ${lang === "tn" ? "text-[13px]" : "text-xs"} uppercase tracking-wider border rounded-sm active:scale-[0.98] transition-all ${
                     step === 5
                       ? "bg-silk-black text-white border-silk-black border-b-2 border-b-[#22C55E] font-semibold"
                       : step === 4
@@ -2147,7 +2150,7 @@ export function SilkStudioClient() {
                 </button>
               </nav>
 
-              <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-silk-black font-medium whitespace-nowrap">
+              <span className="hidden xl:inline-flex shrink-0 items-center gap-1.5 text-[11px] uppercase tracking-wider text-silk-black font-medium whitespace-nowrap">
                 <span className="w-2 h-2 rounded-full bg-[#22C55E]" />
                 {completedCount}/4 {t("pieces")}
               </span>
@@ -2163,14 +2166,12 @@ export function SilkStudioClient() {
 
           {/* 3D Model View */}
           {in3DPreview && (
-            <div className="flex-1 min-h-0 flex flex-col gap-2">
-              <div className="flex-1 min-h-0">
-                <Hoodie3DViewer
-                  panels={panels}
-                  garmentColor={garmentColor}
-                  sizeKey={sizeKey}
-                />
-              </div>
+            <div className="flex-1 min-h-0 flex flex-col">
+              <Hoodie3DViewer
+                panels={panels}
+                garmentColor={garmentColor}
+                sizeKey={sizeKey}
+              />
             </div>
           )}
 
@@ -2537,7 +2538,7 @@ export function SilkStudioClient() {
           )}
 
           {/* Bottom Step Navigation */}
-          <div className="flex items-center justify-between gap-3 pt-1">
+          <div className="shrink-0 flex items-center justify-between gap-3 pt-1">
             <button
               type="button"
               disabled={step === 0}

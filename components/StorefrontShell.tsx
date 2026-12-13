@@ -5,7 +5,6 @@ import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { CartProvider } from "@/lib/cart-context";
 import { LanguageProvider, useLang } from "@/lib/i18n";
-import { AnnouncementBar } from "@/components/AnnouncementBar";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { SmoothScroll } from "@/components/SmoothScroll";
@@ -39,7 +38,6 @@ function StorefrontInner({
       dir={lang === "tn" ? "rtl" : "ltr"}
       className="min-h-screen flex flex-col bg-silk-bg text-silk-black antialiased"
     >
-      {!isStudio && <AnnouncementBar />}
       <Navbar
         studioEnabled={studioEnabled}
         collectionsEnabled={collectionsEnabled}

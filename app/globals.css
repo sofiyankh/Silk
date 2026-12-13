@@ -439,3 +439,51 @@ html[data-admin-theme="light"] .admin-shell .hover\:bg-white:hover {
 html[data-admin-theme="light"] .admin-shell .placeholder\:text-\[\#666666\]::placeholder {
   color: #9a978b;
 }
+
+/* Studio step / view toolbar: one row, never wraps, nothing gets crushed */
+.toolbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Prevent any button or label from getting crushed */
+.toolbar-row button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* Tighten spacing on iPhone 16 (393px) and narrower screens */
+@media (max-width: 430px) {
+  .toolbar-row {
+    gap: 4px;
+  }
+  .btn-3d,
+  .btn-2d {
+    padding-inline: 8px;
+    font-size: 12px;
+    gap: 4px;
+  }
+  .step-btn {
+    width: 34px;
+    height: 36px;
+    justify-content: center;
+    padding-inline: 0;
+  }
+}
+
+/* Narrow phones: keep the whole step bar on one line without sideways scrolling */
+@media (max-width: 430px) {
+  .toolbar-row {
+    padding-inline: 8px;
+  }
+  .toolbar-row nav {
+    gap: 4px;
+  }
+}
+@media (max-width: 380px) {
+  .step-btn {
+    width: 30px;
+  }
+}
