@@ -138,7 +138,7 @@ export function Navbar({
             >
               <ShoppingBag size={20} strokeWidth={1.75} />
               {itemCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-silk-black text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-semibold">
+                <span className="absolute -top-1 -right-1 bg-red-600 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-semibold shadow-sm ring-1 ring-white/70">
                   {itemCount}
                 </span>
               )}
